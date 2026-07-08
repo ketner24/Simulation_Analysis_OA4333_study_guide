@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OA4333 — Design of Experiments Tutor Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+window.MathJax = {
+  tex: {inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']]},
+  options: {skipHtmlTags: ['script','noscript','style','textarea','pre','code']}
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+:root{
+  --ink:#0f1319;
+  --panel:#161b23;
+  --panel-2:#1c222c;
+  --line:#2a3441;
+  --line-soft:#212a35;
+  --text:#d9dee6;
+  --text-dim:#94a1b2;
+  --muted:#6f7d8e;
+  --plus:#e8a33d;      /* the + level */
+  --minus:#4fb0c6;     /* the - level */
+  --signal:#e8a33d;
+  --cool:#4fb0c6;
+  --violet:#a58bd6;
+  --green:#7fb069;
+  --red:#d9695f;
+  --radius:3px;
+  --f-display:'Space Grotesk',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1.5rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{
+  margin:0;background:var(--ink);color:var(--text);
+  font-family:var(--f-body);font-size:16px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+/* the design-space lattice: the whole page sits on a factor grid */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(to right,var(--line-soft) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--line-soft) 1px,transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 0%,transparent 75%);
+  opacity:.55;
+}
+.wrap{position:relative;z-index:1;display:grid;grid-template-columns:262px minmax(0,1fr);gap:0;max-width:1400px;margin:0 auto}
+
+/* ---------- nav ---------- */
+nav{
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  border-right:1px solid var(--line);padding:1.6rem 1.1rem 3rem;
+  background:linear-gradient(to bottom,rgba(15,19,25,.96),rgba(15,19,25,.88));
+  backdrop-filter:blur(6px);
+}
+nav .brand{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+nav .brand b{color:var(--signal);font-weight:600}
+nav h2{font-family:var(--f-display);font-size:1.02rem;font-weight:700;margin:0 0 1.1rem;letter-spacing:-.01em;color:var(--text)}
+#filter{
+  width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);
+  font-family:var(--f-mono);font-size:.78rem;padding:.5rem .6rem;border-radius:var(--radius);margin-bottom:1rem;
+}
+#filter:focus{outline:2px solid var(--signal);outline-offset:1px}
+#filter::placeholder{color:var(--muted)}
+nav .grp{font-family:var(--f-mono);font-size:.63rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin:1.3rem 0 .5rem;padding-left:.15rem}
+nav a{
+  display:flex;gap:.6rem;align-items:baseline;
+  color:var(--text-dim);text-decoration:none;font-size:.85rem;line-height:1.35;
+  padding:.4rem .5rem;border-radius:var(--radius);border-left:2px solid transparent;
+}
+nav a:hover{background:var(--panel);color:var(--text)}
+nav a.on{color:var(--signal);border-left-color:var(--signal);background:var(--panel)}
+nav a .n{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);min-width:1.5em}
+nav a.on .n{color:var(--signal)}
+nav a.hide{display:none}
+.navtoggle{display:none}
+
+/* ---------- main ---------- */
+main{padding:0 2.6rem 6rem;min-width:0}
+
+/* hero: a live run matrix, because that's the most characteristic artifact in this world */
+header.hero{padding:4.5rem 0 3rem;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:1.2rem}
+.eyebrow span{color:var(--cool)}
+h1{
+  font-family:var(--f-display);font-weight:700;letter-spacing:-.035em;line-height:.98;
+  font-size:clamp(2.4rem,6vw,4.4rem);margin:0 0 1.2rem;color:#eef2f7;
+}
+h1 em{font-style:normal;color:var(--signal)}
+.lede{font-size:1.06rem;color:var(--text-dim);max-width:56ch;margin:0 0 2.2rem}
+.hero-grid{display:grid;grid-template-columns:1fr auto;gap:2.5rem;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+
+/* the signature: an 8x3 sign lattice that breathes */
+.lattice{font-family:var(--f-mono);font-size:.9rem;line-height:1;border:1px solid var(--line);background:var(--panel);padding:.9rem;border-radius:var(--radius)}
+.lattice table{border-collapse:collapse}
+.lattice th{font-size:.62rem;letter-spacing:.14em;color:var(--muted);font-weight:500;padding:0 .55rem .5rem;text-transform:uppercase}
+.lattice td{padding:.28rem .55rem;text-align:center;font-weight:500}
+.lattice .p{color:var(--plus)}
+.lattice .m{color:var(--minus)}
+.lattice .dp{color:var(--muted);font-size:.72rem}
+.lattice caption{caption-side:bottom;font-family:var(--f-body);font-size:.72rem;color:var(--muted);padding-top:.7rem;text-align:left;max-width:20ch}
+
+/* ---------- sections ---------- */
+section{padding:3.4rem 0;border-bottom:1px solid var(--line-soft);scroll-margin-top:1rem}
+section.hidden{display:none}
+.mod-head{display:flex;gap:1.1rem;align-items:baseline;margin-bottom:.4rem}
+.mod-n{font-family:var(--f-mono);font-size:.78rem;color:var(--signal);letter-spacing:.1em;padding-top:.35rem}
+h2.mod{font-family:var(--f-display);font-size:clamp(1.55rem,3vw,2.1rem);font-weight:700;letter-spacing:-.025em;margin:0;color:#eef2f7;line-height:1.12}
+.slides{font-family:var(--f-mono);font-size:.7rem;color:var(--muted);margin:.3rem 0 1.6rem 2.9rem}
+h3{font-family:var(--f-display);font-size:1.08rem;font-weight:600;letter-spacing:-.01em;margin:2.2rem 0 .7rem;color:#e6ebf1}
+h4{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:1.6rem 0 .5rem;font-weight:600}
+p{margin:0 0 1rem;max-width:74ch}
+ul,ol{max-width:74ch;padding-left:1.15rem;margin:0 0 1rem}
+li{margin-bottom:.42rem}
+code{font-family:var(--f-mono);font-size:.86em;background:var(--panel-2);border:1px solid var(--line-soft);padding:.08em .35em;border-radius:2px;color:#e3c98a}
+strong{color:#eef2f7;font-weight:600}
+a.ext{color:var(--cool)}
+
+/* objectives */
+.obj{border-left:2px solid var(--cool);background:linear-gradient(90deg,rgba(79,176,198,.06),transparent 70%);padding:.9rem 1.1rem;margin:0 0 1.8rem;max-width:74ch}
+.obj h4{margin:0 0 .45rem;color:var(--cool)}
+.obj ul{margin:0;padding-left:1.1rem}
+.obj li{font-size:.94rem;color:var(--text-dim)}
+
+/* the four box types */
+.box{border:1px solid var(--line);border-radius:var(--radius);padding:1.05rem 1.2rem;margin:1.4rem 0;background:var(--panel);max-width:80ch;position:relative}
+.box>.tag{
+  font-family:var(--f-mono);font-size:.63rem;letter-spacing:.16em;text-transform:uppercase;font-weight:600;
+  display:inline-block;margin-bottom:.6rem;
+}
+.box p:last-child,.box ul:last-child,.box ol:last-child,.box table:last-child{margin-bottom:0}
+.box.intuition{border-left:3px solid var(--cool)}
+.box.intuition>.tag{color:var(--cool)}
+.box.worked{border-left:3px solid var(--signal);background:var(--panel-2)}
+.box.worked>.tag{color:var(--signal)}
+.box.watchout{border-left:3px solid var(--red)}
+.box.watchout>.tag{color:var(--red)}
+.box.matters{border-left:3px solid var(--green)}
+.box.matters>.tag{color:var(--green)}
+.box.deep{border-left:3px solid var(--violet)}
+.box.deep>.tag{color:var(--violet)}
+
+/* tables */
+table.dt{border-collapse:collapse;font-family:var(--f-mono);font-size:.82rem;margin:1rem 0;width:auto}
+table.dt th,table.dt td{border:1px solid var(--line);padding:.34rem .7rem;text-align:center}
+table.dt th{background:var(--panel-2);color:var(--text-dim);font-weight:500;font-size:.7rem;letter-spacing:.09em;text-transform:uppercase}
+table.dt td.l{text-align:left}
+table.dt .p{color:var(--plus)}
+table.dt .m{color:var(--minus)}
+table.dt tr:hover td{background:rgba(232,163,61,.05)}
+.scroll{overflow-x:auto;max-width:100%}
+table.cmp{border-collapse:collapse;font-size:.88rem;width:100%;max-width:80ch;margin:1rem 0}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:.6rem .7rem;text-align:left;vertical-align:top}
+table.cmp th{color:var(--text-dim);font-family:var(--f-mono);font-size:.68rem;letter-spacing:.11em;text-transform:uppercase;font-weight:500}
+
+/* self check */
+details.chk{border:1px solid var(--line);border-radius:var(--radius);margin:.65rem 0;background:var(--panel);max-width:80ch}
+details.chk summary{cursor:pointer;padding:.7rem 1rem;font-size:.94rem;list-style:none;display:flex;gap:.7rem;align-items:baseline}
+details.chk summary::-webkit-details-marker{display:none}
+details.chk summary::before{content:"?";font-family:var(--f-mono);color:var(--signal);font-weight:600;font-size:.85rem}
+details.chk[open] summary::before{content:"!";color:var(--green)}
+details.chk summary:hover{background:var(--panel-2)}
+details.chk .ans{padding:0 1rem 1rem 2.4rem;font-size:.92rem;color:var(--text-dim);border-top:1px solid var(--line-soft);padding-top:.8rem;margin-top:.1rem}
+details.chk .ans strong{color:var(--signal)}
+
+/* tools */
+.tool{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:1.3rem;margin:1.5rem 0}
+.tool h3{margin-top:0}
+.ctrls{display:flex;flex-wrap:wrap;gap:.9rem;align-items:flex-end;margin-bottom:1.1rem}
+.fld{display:flex;flex-direction:column;gap:.28rem}
+.fld label{font-family:var(--f-mono);font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+input[type=number],input[type=text],select{
+  background:var(--ink);border:1px solid var(--line);color:var(--text);
+  font-family:var(--f-mono);font-size:.85rem;padding:.42rem .55rem;border-radius:var(--radius);
+}
+input:focus,select:focus{outline:2px solid var(--signal);outline-offset:1px}
+input[type=number]{width:6.5rem}
+button{
+  font-family:var(--f-mono);font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--signal);color:#12161c;border:none;padding:.55rem 1rem;border-radius:var(--radius);
+  cursor:pointer;font-weight:600;
+}
+button:hover{background:#f2b558}
+button:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
+button.ghost{background:transparent;color:var(--text-dim);border:1px solid var(--line)}
+button.ghost:hover{background:var(--panel-2);color:var(--text)}
+.out{font-family:var(--f-mono);font-size:.83rem;background:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:.9rem 1rem;white-space:pre-wrap;color:var(--text-dim);line-height:1.75}
+.out b{color:var(--signal);font-weight:600}
+.out .g{color:var(--green)}
+.out .r{color:var(--red)}
+.out .c{color:var(--cool)}
+.ymat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;max-width:34rem}
+.ymat .cell{display:flex;flex-direction:column;gap:.2rem}
+.ymat .cell span{font-family:var(--f-mono);font-size:.66rem;color:var(--muted)}
+.ymat input{width:100%}
+.colhl{cursor:pointer}
+.colhl:hover{background:rgba(79,176,198,.08)}
+
+.note{font-size:.85rem;color:var(--muted);max-width:74ch;border-top:1px solid var(--line-soft);padding-top:.9rem;margin-top:2rem}
+kbd{font-family:var(--f-mono);font-size:.75rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:.05em .35em;color:var(--text-dim)}
+
+@media(max-width:880px){
+  .wrap{grid-template-columns:1fr}
+  nav{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)}
+  main{padding:0 1.2rem 4rem}
+  body::before{background-size:40px 40px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="brand">OA4333 · <b>Szechtman</b> · AY26/4</div>
+  <h2>DOE Tutor Suite</h2>
+  <input id="filter" type="search" placeholder="filter modules…" aria-label="Filter modules">
+  <div class="grp">Companions</div>
+  <a href="#m1"><span class="n">01</span><span>Cost of Information</span></a>
+  <a href="#m2"><span class="n">02</span><span>Factorial (Gridded) Designs</span></a>
+  <a href="#m3"><span class="n">03</span><span>Fractional Factorials</span></a>
+  <a href="#m4"><span class="n">04</span><span>Nonlinearity, CCD, Crossing</span></a>
+  <a href="#m5"><span class="n">05</span><span>Latin Hypercubes &amp; NOLH</span></a>
+  <a href="#m6"><span class="n">06</span><span>NOAB Designs</span></a>
+  <a href="#m7"><span class="n">07</span><span>Custom &amp; Optimal Designs</span></a>
+  <a href="#m8"><span class="n">08</span><span>Choosing a Design</span></a>
+  <a href="#m9"><span class="n">09</span><span>The Overall Process</span></a>
+  <div class="grp">Workbench</div>
+  <a href="#t1"><span class="n">T1</span><span>Sign matrix &amp; effects</span></a>
+  <a href="#t2"><span class="n">T2</span><span>Alias explorer</span></a>
+  <a href="#t3"><span class="n">T3</span><span>Design sizer</span></a>
+  <div class="grp">Reference</div>
+  <a href="#hw"><span class="n">HW</span><span>HW1 skill map</span></a>
+  <a href="#cheat"><span class="n">RC</span><span>One-page cheat sheet</span></a>
+</nav>
+<main>
+
+<header class="hero">
+  <div class="eyebrow">Randomness in Modeling &amp; <span>Design of Experiments</span></div>
+  <div class="hero-grid">
+    <div>
+      <h1>Every run costs.<br>Spend them <em>on purpose</em>.</h1>
+      <p class="lede">A companion to Szechtman's 118-slide DOE deck and the Sanchez–Lucas <em>data farming</em> text. Nine module guides, three calculators you can drive, and worked twins for every method the homework asks you to use.</p>
+    </div>
+    <div class="lattice" aria-hidden="true">
+      <table>
+        <caption>The 2³ full factorial. Eight rows, eight estimable terms, zero spare degrees of freedom.</caption>
+        <thead><tr><th>DP</th><th>A</th><th>B</th><th>C</th><th>AB</th><th>ABC</th></tr></thead>
+        <tbody id="heroBody"></tbody>
+      </table>
+    </div>
+  </div>
+</header>
+<!-- ============ MODULE 1 ============ -->
+<section id="m1">
+  <div class="mod-head"><div class="mod-n">01</div><h2 class="mod">Experimental Design and the Cost of Information</h2></div>
+  <div class="slides">Deck slides 2–14 · Data Farming ch. 1–3 · Spiral 1 of 3</div>
+
+  <div class="obj">
+    <h4>By the end you can</h4>
+    <ul>
+      <li>Explain why brute-force simulation over every input combination is infeasible.</li>
+      <li>State what a designed experiment buys you: the most information per run.</li>
+      <li>Describe the metamodel goal \(\eta(x)=E[Y\mid x]\) and its two error sources, bias and variance.</li>
+    </ul>
+  </div>
+
+  <h3>The three words that carry the whole course</h3>
+  <p>A <strong>design</strong> is the complete specification of the runs you will perform — a <strong>run matrix</strong>. Each column is a <strong>factor</strong> (an input you control). Each row is a <strong>design point</strong> (DP): one combination of factor settings. Each distinct value a factor can take is a <strong>level</strong>.</p>
+  <p>Everything else in this course is a strategy for choosing the rows. The response \(Y\) is an <em>output</em>, never a column of the design.</p>
+
+  <div class="box intuition">
+    <div class="tag">Intuition</div>
+    <p>Think of the run matrix as a <em>sampling plan over an unknown surface</em>. You cannot see the surface. You get to place \(n\) probes and pay for each. Where you put them determines which features of the surface you can ever recover — no amount of clever post-hoc analysis creates information the design failed to collect.</p>
+    <p>The deck's capture-the-flag example is the sharpest version of this. Two runs, <code>(Low,Low)→No</code> and <code>(High,High)→Yes</code>: something worked, and there is <em>no way</em> to know whether Speed, Stealth, or both caused it. Speed and Stealth have the identical test pattern. They are <strong>completely confounded</strong> (aliased). If they were quantitative, their correlation would be exactly \(\pm 1.0\).</p>
+  </div>
+
+  <h3>Why one-factor-at-a-time fails, precisely</h3>
+  <p>OFAT holds every factor at a baseline and wiggles one. From <code>(Low,Low)</code> it tests <code>(High,Low)</code> and <code>(Low,High)</code>. Both fail. OFAT concludes: neither factor matters.</p>
+  <p>The corner <code>(High,High)</code> is <strong>never visited</strong>. That corner is where the flag gets captured. The failure is not a shortage of runs — refining Speed to 11 levels along the bottom edge adds ten more runs and zero information about the corner. The failure is <em>geometric</em>: OFAT samples a cross, not a grid, and interactions live off the cross.</p>
+
+  <div class="box worked">
+    <div class="tag">Worked example — why 3 runs can never see an interaction</div>
+    <p>Write the two-factor model with interaction in coded units \(x_A,x_B\in\{-1,+1\}\):</p>
+    $$y=\beta_0+\beta_A x_A+\beta_B x_B+\beta_{AB}x_Ax_B+\varepsilon$$
+    <p>Four unknowns. Three runs give three equations. The model matrix for OFAT's three runs is</p>
+    $$X=\begin{bmatrix}1&-1&-1&+1\\1&+1&-1&-1\\1&-1&+1&-1\end{bmatrix}$$
+    <p>\(X\) is \(3\times 4\): rank at most 3, so \(X'X\) is singular and \(\hat\beta=(X'X)^{-1}X'Y\) does not exist. You cannot estimate 4 parameters from 3 observations, noise or no noise. Add the fourth corner \((+1,+1)\) and \(X\) becomes \(4\times4\) with orthogonal columns — every coefficient identified exactly.</p>
+    <p><strong>Counting rule you will reuse all quarter:</strong> a design can estimate at most (number of DPs) terms, and needs at least one spare row per degree of freedom for error.</p>
+  </div>
+
+  <h3>The curse of dimensionality</h3>
+  <p>A full factorial with \(k\) factors at \(m\) levels needs \(m^k\) runs. Both knobs are exponents on trouble:</p>
+  <ul>
+    <li>2 factors at 11 levels: \(11^2=121\) runs.</li>
+    <li>3 factors at 11 levels: \(11^3=1{,}331\) runs.</li>
+    <li>100 factors at 2 levels: \(2^{100}\approx 10^{30}\) runs.</li>
+  </ul>
+  <p>Szechtman's framing, which is worth memorizing for the exam: at one billion runs per second, starting at the Big Bang, you would today have completed less than \(1/2500\) of that \(2^{100}\). <em>"2¹⁰⁰ is forever."</em> — MajGen Jasper Welch, USAF. Moore's Law does not touch this; the hardware grows linearly-ish, the problem grows exponentially.</p>
+
+  <div class="box matters">
+    <div class="tag">Why it matters for simulation</div>
+    <p>Simulation experiments are not physical experiments wearing a lab coat. The deck's axes (slide 13) are worth internalizing because they explain <em>why this course exists separately from a classical DOE course</em>:</p>
+    <table class="cmp">
+      <tr><th></th><th>Physical experiment</th><th>Simulation experiment</th></tr>
+      <tr><td><strong>Factors</strong></td><td>Few; continuous or binary</td><td>Many (hundreds); continuous, discrete, <em>and</em> categorical</td></tr>
+      <tr><td><strong>Region</strong></td><td>Simple boxes</td><td>Irregular, constrained (\(X_1&lt;X_2\), disallowed combos)</td></tr>
+      <tr><td><strong>Response</strong></td><td>Usually one</td><td>Multi-response, often non-smooth</td></tr>
+      <tr><td><strong>Error</strong></td><td>i.i.d., assumed</td><td>Complex, heteroscedastic, controllable via seeds</td></tr>
+      <tr><td><strong>Cost</strong></td><td>Physical, sequential, sometimes destructive</td><td>Cheap per run but massively parallel — and you can rerun the same \(x\)</td></tr>
+    </table>
+    <p>Consequence: the classical answer (screen a few factors with a small fractional factorial) is the wrong shape. Simulation pushes you toward designs that handle many factors, few assumptions, and unknown response-surface form — which is where space-filling designs (Module 5) come from.</p>
+  </div>
+
+  <h3>Spiral 1 of 3: what a metamodel is</h3>
+  <p>A stochastic simulation maps inputs \(x\) to a <em>random</em> output \(Y\). Rerun at the same \(x\), get a different number — that is Monte Carlo noise. What you actually care about is the expected response</p>
+  $$\eta(x)=E[Y\mid x],$$
+  <p>which is unknown, and which costs money to sample. A <strong>metamodel</strong> (surrogate, response surface, emulator) is a cheap function \(\hat f\) fit to simulation output so that \(\hat f(x)\approx\eta(x)\) everywhere in the region — including at points you never ran.</p>
+  <p>Two error sources, and the entire course is about trading them:</p>
+  <ul>
+    <li><strong>Variance</strong> — noise in \(Y\) propagates into \(\hat\beta\). Shrunk by orthogonal designs and by replication.</li>
+    <li><strong>Bias</strong> — \(\hat f\) has the wrong <em>form</em> (missing curvature, missing interactions). Shrunk by sampling the whole region and by not over-committing to a model.</li>
+  </ul>
+  <p>This thread returns in Module 2 (the algebra) and Module 7 (the formal decomposition).</p>
+
+  <div class="box watchout">
+    <div class="tag">Watch out</div>
+    <ul>
+      <li><strong>"Success" is not a factor.</strong> In capture-the-flag, Success is the response. Students routinely put the response in the run matrix. It has no column.</li>
+      <li><strong>Confounding ≠ correlation being high.</strong> <em>Complete</em> confounding means identical (or exactly sign-flipped) test patterns, \(|\rho|=1.0\). Partial correlation degrades precision; complete confounding destroys identifiability.</li>
+      <li><strong>Adding levels to an OFAT sweep is not progress.</strong> Eleven points along one axis still never leave the axis. More runs on the wrong geometry buys nothing.</li>
+      <li><strong>"No design" is a design</strong> — a bad one. Ad-hoc scenario picking is the baseline every method here beats.</li>
+    </ul>
+  </div>
+
+  <h4>Self-check</h4>
+  <details class="chk"><summary>A colleague runs 40 scenarios by hand-picking "interesting" ones. What single property of her run matrix should you check first?</summary>
+    <div class="ans">The <strong>pairwise correlations between the factor columns</strong>. Hand-picked scenarios almost always co-vary (the "interesting" ones raise several factors together). If any \(|\rho|\) is near 1, those effects are inseparable and no regression on her data can untangle them.</div></details>
+  <details class="chk"><summary>Why does the metamodel target \(\eta(x)=E[Y|x]\) rather than \(Y\) itself?</summary>
+    <div class="ans">\(Y\) is a random variable — a single run is one draw. Fitting to \(Y\) chases noise. \(\eta(x)\) is the deterministic mean surface; it is what decisions are made on. The simulation's stochasticity becomes the \(\varepsilon\) in \(Y=\eta(x)+\varepsilon\), which is exactly what least squares averages away.</div></details>
+  <details class="chk"><summary>You have a 6-factor model and a budget of 1,000 runs. Can you do a two-level full factorial? A three-level one?</summary>
+    <div class="ans">Two-level: \(2^6=64\) — easily. Three-level: \(3^6=729\) — also fits, with 271 runs to spare for replication. Add a seventh factor at three levels and \(3^7=2{,}187\) blows the budget. The exponent is what kills you, not the base.</div></details>
+</section>
+
+<!-- ============ MODULE 2 ============ -->
+<section id="m2">
+  <div class="mod-head"><div class="mod-n">02</div><h2 class="mod">Factorial (Gridded) Designs</h2></div>
+  <div class="slides">Deck slides 15–28 · Board companion §1–§2 · Spiral 2 of 3</div>
+
+  <div class="obj">
+    <h4>By the end you can</h4>
+    <ul>
+      <li>Build the model matrix of a \(2^k\) design and verify its orthogonality.</li>
+      <li>Estimate effects as contrasts, with \(\operatorname{Var}(\hat\beta)=\sigma^2(X'X)^{-1}\).</li>
+      <li>Explain why gridded designs explode combinatorially.</li>
+    </ul>
+  </div>
+
+  <h3>Coded units first</h3>
+  <p>Before anything else, rescale each factor to \([-1,+1]\). If the natural range is \([\ell,h]\), then for a natural value \(v\):</p>
+  $$x=\frac{v-\frac{\ell+h}{2}}{\frac{h-\ell}{2}}=\frac{2v-(\ell+h)}{h-\ell},\qquad v=\frac{\ell+h}{2}+x\cdot\frac{h-\ell}{2}$$
+  <p>Read it as: subtract the center, divide by the half-range. Coding is not cosmetic — it is what makes the sign columns orthogonal, makes \(\hat\beta_0\) the grand mean, and makes coefficients directly comparable across factors with wildly different units (knots vs. probabilities).</p>
+
+  <div class="box worked">
+    <div class="tag">Worked example — coding both directions</div>
+    <p><strong>Setup.</strong> Number of sensors ranges from 10 (low) to 20 (high). Center \(=15\), half-range \(=5\).</p>
+    <p><strong>Natural → coded.</strong> 17 sensors: \(x=(17-15)/5=\boxed{0.4}\).</p>
+    <p><strong>Coded → natural.</strong> \(x=-0.6\): \(v=15+(-0.6)(5)=\boxed{12}\) sensors.</p>
+    <p><strong>Sanity checks that catch sign errors:</strong> \(v=\ell \Rightarrow x=-1\); \(v=h\Rightarrow x=+1\); the midpoint maps to 0. If your answer for the low end isn't \(-1\), you inverted the formula.</p>
+  </div>
+
+  <h3>The model matrix</h3>
+  <p>Start with the \(2^3\) design in standard (Yates) order. Then <em>build the interaction columns by elementwise multiplication of the main-effect columns.</em> That is the whole trick.</p>
+  <div class="scroll">
+  <table class="dt">
+    <thead><tr><th>DP</th><th>I</th><th>A</th><th>B</th><th>C</th><th>AB</th><th>AC</th><th>BC</th><th>ABC</th></tr></thead>
+    <tbody id="mmBody"></tbody>
+  </table>
+  </div>
+  <p>Term count for \(k=3\): 1 intercept + 3 main effects + \(\binom32=3\) two-way + \(\binom33=1\) three-way \(=8\) terms. And there are exactly 8 rows. <strong>Zero degrees of freedom left for error.</strong> To get any, you must either replicate the design or assume the three-way interaction is negligible and delete the <code>ABC</code> column.</p>
+
+  <div class="box intuition">
+    <div class="tag">Intuition — an effect is a contrast</div>
+    <p>The main effect of \(A\) is \(\bar y_{A+}-\bar y_{A-}\): average the response over the runs where \(A\) is high, subtract the average where \(A\) is low. Because the design is balanced, every <em>other</em> factor appears high exactly as often as low inside each of those two groups. Their contributions cancel in the difference.</p>
+    <p>That cancellation <em>is</em> orthogonality. It is why the effect of \(A\) is unpolluted by \(B\) and \(C\), and why you get it from a subtraction rather than from inverting a matrix. Interaction effects work identically — just average over the signs in the <code>AB</code> column instead.</p>
+    <p>Also note: every run contributes to <em>every</em> effect estimate. In OFAT, each run informs one comparison. In a factorial, the same 8 runs are reused 7 times over. <strong>This is the "most information per run" claim, made concrete — it's called <em>hidden replication</em>.</strong></p>
+  </div>
+
+  <div class="box worked">
+    <div class="tag">Worked example — effects, coefficients, prediction</div>
+    <p><strong>Setup.</strong> A \(2^3\) full factorial, no noise. Response \(y\) = minutes to complete a resupply mission. Rows in the standard order above:</p>
+    <div class="scroll">
+    <table class="dt">
+      <thead><tr><th>DP</th><th>A</th><th>B</th><th>C</th><th>y</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td class="m">−</td><td class="m">−</td><td class="m">−</td><td>49</td></tr>
+        <tr><td>2</td><td class="p">+</td><td class="m">−</td><td class="m">−</td><td>53</td></tr>
+        <tr><td>3</td><td class="m">−</td><td class="p">+</td><td class="m">−</td><td>39</td></tr>
+        <tr><td>4</td><td class="p">+</td><td class="p">+</td><td class="m">−</td><td>51</td></tr>
+        <tr><td>5</td><td class="m">−</td><td class="m">−</td><td class="p">+</td><td>53</td></tr>
+        <tr><td>6</td><td class="p">+</td><td class="m">−</td><td class="p">+</td><td>57</td></tr>
+        <tr><td>7</td><td class="m">−</td><td class="p">+</td><td class="p">+</td><td>43</td></tr>
+        <tr><td>8</td><td class="p">+</td><td class="p">+</td><td class="p">+</td><td>55</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p><strong>Main effect of A.</strong> Runs with \(A=+\) are DPs 2,4,6,8 → \(\{53,51,57,55\}\), mean \(=216/4=54\). Runs with \(A=-\) are DPs 1,3,5,7 → \(\{49,39,53,43\}\), mean \(=184/4=46\).
+    $$\text{Effect}_A=54-46=+8$$</p>
+    <p><strong>Main effect of B.</strong> \(B+\): \(\{39,51,43,55\}\to 47\). \(B-\): \(\{49,53,53,57\}\to 53\). Effect \(=-6\).</p>
+    <p><strong>Main effect of C.</strong> \(C+\): \(\{53,57,43,55\}\to 52\). \(C-\): \(\{49,53,39,51\}\to 48\). Effect \(=+4\).</p>
+    <p><strong>Interaction AB.</strong> The <code>AB</code> column is \(+\) on DPs 1,4,5,8 → \(\{49,51,53,55\}\to 52\); \(-\) on DPs 2,3,6,7 → \(\{53,39,57,43\}\to 48\). Effect \(=+4\).</p>
+    <p><strong>Coefficients.</strong> The grand mean is \(\bar y=400/8=50\), so \(\hat\beta_0=50\). Every other coefficient is <em>half</em> its effect, because the effect spans two coded units (from \(-1\) to \(+1\)) while a coefficient is the change per <em>one</em> coded unit — a slope:
+    $$\hat\beta_A=4,\quad \hat\beta_B=-3,\quad \hat\beta_C=2,\quad \hat\beta_{AB}=2$$</p>
+    <p><strong>The fitted metamodel:</strong> \(\hat y = 50 + 4x_A - 3x_B + 2x_C + 2x_Ax_B\).</p>
+    <p><strong>Predict at \((x_A,x_B,x_C)=(0.5,\,1,\,-1)\):</strong>
+    $$\hat y = 50 + 4(0.5) - 3(1) + 2(-1) + 2(0.5)(1) = 50+2-3-2+1 = \boxed{48.0}$$
+    Note \((0.5,1,-1)\) is <em>not</em> a design point. That is the entire purpose of a metamodel: interpolate where you never ran.</p>
+  </div>
+
+  <h3>Orthogonality, three ways to say it</h3>
+  <ol>
+    <li><strong>Geometrically:</strong> any two columns of \(X\) are perpendicular; their dot product is 0.</li>
+    <li><strong>Statistically:</strong> all pairwise correlations among \(X_1,\dots,X_k\) are zero. No multicollinearity, so no inflated standard errors.</li>
+    <li><strong>Algebraically:</strong> \(X'X\) is diagonal — in coded \(\pm1\) units, \(X'X=nI\).</li>
+  </ol>
+  <p>Take the dot product of the \(A\) column and the \(AB\) column in the table above: \((-1)(+1)+(+1)(-1)+(-1)(-1)+(+1)(+1)+(-1)(-1)+(+1)(+1)+(-1)(+1)+(+1)(-1) = 0\). Zero. Every pair does this.</p>
+
+  <div class="box worked">
+    <div class="tag">Worked example — why the dot product being zero is the whole ballgame</div>
+    <p>Because \(X'X = 8I\) for the \(2^3\) design, its inverse is \(\tfrac18 I\), and</p>
+    $$\hat\beta = (X'X)^{-1}X'Y = \tfrac18 X'Y,\qquad \operatorname{Var}(\hat\beta)=\sigma^2(X'X)^{-1}=\tfrac{\sigma^2}{8}I.$$
+    <p>Read off three facts:</p>
+    <ul>
+      <li>Each \(\hat\beta_j\) is just \(\tfrac18\times\) (a signed sum of responses). No matrix inversion needed by hand.</li>
+      <li>Every \(\hat\beta_j\) has the <em>same</em> variance \(\sigma^2/8\), and they are <em>mutually uncorrelated</em> (off-diagonals are 0). Dropping a term from the model does not change the other estimates.</li>
+      <li>That \(1/8\) is \(1/n\). Doubling runs halves the variance. Replicating a design point \(m\) times cuts <em>that point's</em> noise to \(\sigma^2/m\).</li>
+    </ul>
+    <p>Now imagine \(|\rho_{AB}|=0.9\) instead. \(X'X\) is nearly singular, \((X'X)^{-1}\) has huge entries, and \(\operatorname{Var}(\hat\beta)\) explodes. Same \(\sigma^2\), same run count, vastly worse answers. <strong>The simulation fixes \(\sigma^2\); the design fixes \((X'X)^{-1}\). The design is the only lever you hold.</strong></p>
+  </div>
+
+  <div class="box deep">
+    <div class="tag">Deep dive — least squares as an \(L^2\) projection</div>
+    <p>Least squares minimizes \(\|Y-X\beta\|_2^2\). Geometrically, \(Y\in\mathbb R^n\) and the columns of \(X\) span a \(p\)-dimensional model space \(\operatorname{col}(X)\). The fitted vector</p>
+    $$\hat Y = X\hat\beta = HY,\qquad H=X(X'X)^{-1}X'$$
+    <p>is the <em>orthogonal projection</em> of \(Y\) onto that space. The residual \(e=Y-\hat Y\) is perpendicular to it: \(X'e=0\) — those are the normal equations. Pythagoras gives \(\|Y\|^2=\|\hat Y\|^2+\|e\|^2\), which is the ANOVA decomposition in disguise.</p>
+    <p><strong>The payoff:</strong> when the columns of \(X\) are mutually orthogonal, the projection onto the \(p\)-dim space factors into \(p\) independent 1-D projections. Each \(\hat\beta_j\) is computed as if the other factors weren't there. That is <em>why</em> orthogonal designs give minimum-variance, interference-free estimates, and why the contrast shortcut works.</p>
+  </div>
+
+  <div class="box watchout">
+    <div class="tag">Watch out</div>
+    <ul>
+      <li><strong>Effect vs. coefficient.</strong> Effect \(= 2\times\) coefficient. Graders love this. Write the units next to your number: "effect \(=+8\) min" vs. "\(\hat\beta_A = +4\) min per coded unit."</li>
+      <li><strong>The intercept only equals \(\bar y\) in coded units.</strong> In natural units \(\hat\beta_0\) is the (usually meaningless) prediction at zero knots and zero sensors.</li>
+      <li><strong>An interaction column is a product, not a new independent factor.</strong> <code>AB</code> is fully determined by <code>A</code> and <code>B</code>. You never "choose" its signs.</li>
+      <li><strong>Eight rows, eight terms, no error d.o.f.</strong> If your ANOVA table reports \(p\)-values from an unreplicated saturated \(2^3\), something is wrong. Either replicate or drop <code>ABC</code>.</li>
+      <li><strong>Sign conventions vary.</strong> Some texts order DPs with \(A\) cycling fastest, some slowest. The <em>effects</em> are identical; only row order changes. Match whatever the problem gives you.</li>
+    </ul>
+  </div>
+
+  <div class="box matters">
+    <div class="tag">Why it matters for simulation</div>
+    <p>Full factorials are the reference standard: maximum information, trivially understood, orthogonal by construction. In a simulation study they are the right choice for \(k\le 4\)-ish, or as the factorial <em>core</em> of a CCD (Module 4), or as the base you carve fractions out of (Module 3).</p>
+    <p>But the exponential wall arrives fast. A DoD agent-based model with 30 tunable parameters is ordinary. \(2^{30}\approx 10^9\) runs is not a design; it's a wish. Everything from Module 3 onward is a principled way of buying back that exponent.</p>
+  </div>
+
+  <h4>Self-check</h4>
+  <details class="chk"><summary>In a \(2^4\) design, how many two-way interaction columns are there, and how many terms total?</summary>
+    <div class="ans">\(\binom42=6\) two-way, \(\binom43=4\) three-way, \(\binom44=1\) four-way, 4 main, 1 intercept \(=16\) terms — exactly the 16 rows. Saturated again. The pattern \(\sum_{j=0}^{k}\binom kj = 2^k\) is not a coincidence: each term corresponds to a subset of factors.</div></details>
+  <details class="chk"><summary>Effect of \(A\) is \(+8\). Someone reports \(\hat\beta_A=8\). What did they get wrong, and what is the consequence for a prediction at \(x_A=+1\)?</summary>
+    <div class="ans">They forgot the factor of \(\tfrac12\). Their model predicts \(\hat y=\bar y+8\) at the high level, when the truth is \(\bar y+4\). Their prediction is off by the full effect size — a 100% error on \(A\)'s contribution.</div></details>
+  <details class="chk"><summary>You replicate each of the 8 DPs three times. What happens to \(\operatorname{Var}(\hat\beta_j)\), and what do you gain besides precision?</summary>
+    <div class="ans">\(n\) goes 8 → 24, so \(\operatorname{Var}(\hat\beta_j)=\sigma^2/24\), a threefold reduction. You also gain 16 degrees of freedom for pure error, so you can now estimate \(\sigma^2\), test effects for significance, and run a lack-of-fit test — none of which the unreplicated saturated design permits.</div></details>
+  <details class="chk"><summary>Why is the dot product of the \(A\) and \(AB\) columns zero even though \(AB\) is literally built from \(A\)?</summary>
+    <div class="ans">Because \(A\cdot AB = A^2B = B\) elementwise (since \((\pm1)^2=1\)), and the \(B\) column sums to zero in a balanced design. Dependence in the <em>construction</em> does not imply correlation in the <em>columns</em>. This is exactly the property that lets a saturated \(2^3\) estimate all 8 terms cleanly.</div></details>
+</section>
+<!-- ============ MODULE 3 ============ -->
+<section id="m3">
+  <div class="mod-head"><div class="mod-n">03</div><h2 class="mod">Fractional Factorial Designs</h2></div>
+  <div class="slides">Deck slides 29–47 · Board companion §3</div>
+
+  <div class="obj">
+    <h4>By the end you can</h4>
+    <ul>
+      <li>Construct a \(2^{k-p}\) from generators and write its defining relation.</li>
+      <li>Read off any alias chain and state the design's resolution.</li>
+      <li>Choose among Res III / IV / V given which effects you must estimate.</li>
+    </ul>
+  </div>
+
+  <h3>The trade</h3>
+  <p>A \(2^3\) full factorial has 8 rows and 8 columns, but only 3 of those columns are main effects. The other 4 (three two-way, one three-way) are interactions. <strong>If you are willing to assume an interaction is negligible, you can repurpose its column as a new factor.</strong> Same 8 runs, more factors.</p>
+  <p>Push it to the limit: assign \(D=AB\), \(E=AC\), \(F=BC\), \(G=ABC\). Now 7 factors in 8 runs — a \(2^{7-4}\) design. Full factorial would be \(2^7=128\); you used \(128\times\frac{1}{16}=8\). Nothing else can be added: the design is <strong>saturated</strong>.</p>
+  <p>Notation \(2^{k-p}\): base 2 (two levels), \(k\) factors, and \(2^{-p}\) is the fraction of the full factorial you run. The expression <em>evaluates to the number of design points</em> — \(2^{7-4}=2^3=8\).</p>
+
+  <div class="box intuition">
+    <div class="tag">Intuition — aliasing is not a bug, it's the price tag</div>
+    <p>A design with \(2^{k-p}\) rows can produce exactly \(2^{k-p}\) estimable quantities. If you insist on studying more than that many effects, the arithmetic doesn't bend: each estimate you get back is a <em>sum</em>, not a single effect.</p>
+    <p>When you set \(D=AB\), the \(D\) column and the \(AB\) column are the same column. Least squares cannot tell which one produced the response. What comes out of the software labeled \(\hat D\) is really</p>
+    $$\hat D = D + AB.$$
+    <p>If \(AB\approx 0\), that's a clean estimate of \(D\). If \(AB\) is large, \(\hat D\) is <strong>biased</strong> — and this is the identical mathematical phenomenon as leaving a real term out of your model matrix (Module 2's bias). Omitted-variable bias and aliasing are the same thing seen from two chairs.</p>
+  </div>
+
+  <div class="box deep">
+    <div class="tag">Deep dive — the algebra of aliasing</div>
+    <p>Effect columns multiply like their \(\pm1\) entries. Since \((\pm1)^2=1\), any column times itself is the identity column \(I\) (all \(+1\)):</p>
+    $$A^2=B^2=\cdots=I.$$
+    <p><strong>Step 1 — generators become words.</strong> Choosing \(C=AB\) means the \(C\) and \(AB\) columns are identical, so \(C\cdot C = C\cdot AB \Rightarrow I=ABC\). That equation is a <em>word</em> in the <strong>defining relation</strong>.</p>
+    <p><strong>Step 2 — read aliases by multiplying through.</strong> Multiply \(I=ABC\) by \(A\):
+    $$A = A\cdot ABC = A^2BC = BC.$$
+    Likewise \(B=AC\) and \(C=AB\).</p>
+    <p><strong>Step 3 — with \(p\) generators, the relation holds \(2^p\) words</strong> (the generators and all their products). For \(I=ABD=ACE\), multiplying the two words gives \(ABD\cdot ACE = A^2BCDE = BCDE\), so the full relation is \(I=ABD=ACE=BCDE\). Every effect therefore has \(2^p-1\) aliases.</p>
+    <p><strong>Step 4 — resolution is the length of the shortest word.</strong> \(I=ABC\) has shortest word length 3 → Resolution III. \(I=ABD=ACE=BCDE\) → shortest is 3 → still Res III.</p>
+    <p>Mnemonic for what resolution <em>buys</em>: <strong>Res \(R\) means an \(a\)-factor effect is aliased with a \(b\)-factor effect only if \(a+b\ge R\).</strong></p>
+    <ul>
+      <li><strong>Res III:</strong> \(3=1+2\). Main effects aliased with two-way interactions.</li>
+      <li><strong>Res IV:</strong> \(4=1+3\) and \(4=2+2\). Mains clear of two-ways, but two-ways aliased with each other.</li>
+      <li><strong>Res V:</strong> \(5=1+4\) and \(5=2+3\). Mains <em>and</em> all two-way interactions estimable free of one another.</li>
+    </ul>
+  </div>
+
+  <div class="box worked">
+    <div class="tag">Worked example — build and read a \(2^{3-1}\), Res III</div>
+    <p><strong>Setup.</strong> Three factors, 4 runs. Generator \(C=AB\) ⇒ defining relation \(I=ABC\). Keep the rows of the \(2^3\) where \(ABC=+1\).</p>
+    <div class="scroll">
+    <table class="dt">
+      <thead><tr><th>Run</th><th>A</th><th>BC</th><th>B</th><th>AC</th><th>C</th><th>AB</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td class="m">−</td><td class="m">−</td><td class="m">−</td><td class="m">−</td><td class="p">+</td><td class="p">+</td></tr>
+        <tr><td>2</td><td class="p">+</td><td class="p">+</td><td class="m">−</td><td class="m">−</td><td class="m">−</td><td class="m">−</td></tr>
+        <tr><td>3</td><td class="m">−</td><td class="m">−</td><td class="p">+</td><td class="p">+</td><td class="m">−</td><td class="m">−</td></tr>
+        <tr><td>4</td><td class="p">+</td><td class="p">+</td><td class="p">+</td><td class="p">+</td><td class="p">+</td><td class="p">+</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Each aliased pair is <em>literally the same column</em>. So the four runs give four estimable quantities:</p>
+    $$\hat I \to \beta_0+ABC,\qquad \hat A = A+BC,\qquad \hat B = B+AC,\qquad \hat C = C+AB.$$
+    <p><strong>Verification via the algebra:</strong> \(I=ABC\Rightarrow A=A\cdot ABC=BC\). ✓ Matches the columns.</p>
+    <p><strong>Interpretation.</strong> Suppose \(\hat A = +8\). Either \(A\) has an effect of 8 and \(BC\) is null, or \(A\) is null and \(BC=8\), or any split summing to 8. The design cannot tell you. Trust \(\hat A\) only if you believe two-way interactions are negligible — otherwise <strong>fold over</strong>: rerun the 4 points with all signs flipped, add them to the design, and the mains separate from the two-ways (that's what turns a Res III into a Res IV).</p>
+  </div>
+
+  <div class="box worked">
+    <div class="tag">Worked example — climbing the resolution ladder from one \(2^3\) core</div>
+    <p>Start from the \(2^3\) full factorial's 8 columns (\(A,B,C,AB,AC,BC,ABC\)) and reassign:</p>
+    <table class="cmp">
+      <tr><th>Assignment</th><th>Design</th><th>DPs</th><th>Lowest-order alias</th><th>Resolution</th></tr>
+      <tr><td>Keep only \(ABC=+\) rows</td><td>\(2^{3-1}\)</td><td>4</td><td>\(A=BC\) (1 with 2)</td><td><strong>III</strong></td></tr>
+      <tr><td>\(D=ABC\)</td><td>\(2^{4-1}\)</td><td>8</td><td>\(D=ABC\) (1 with 3)</td><td><strong>IV</strong></td></tr>
+      <tr><td>\(D=AB,\ E=ABC\)</td><td>\(2^{5-2}\)</td><td>8</td><td>\(D=AB\) (1 with 2)</td><td><strong>III</strong></td></tr>
+      <tr><td>\(D=AB,E=AC,F=BC,G=ABC\)</td><td>\(2^{7-4}\)</td><td>8</td><td>\(D=AB\) (1 with 2)</td><td><strong>III</strong> (saturated)</td></tr>
+    </table>
+    <p><strong>Read the third row carefully.</strong> \(E=ABC\) confounds a main with a three-way, which alone would be Res IV. But \(D=AB\) confounds a main with a two-way. <strong>Resolution is set by the <em>lowest-order</em> aliasing anywhere in the design</strong> — so it's Res III. One bad generator drags the whole design down.</p>
+    <p><strong>Also note:</strong> two designs with the same resolution are not equally good. They can differ in <em>how many</em> aliases each effect has and <em>which</em> effects get tangled. That is what "minimum aberration" designs optimize, and why software offers you a menu at fixed \((k,n)\).</p>
+  </div>
+
+  <h3>Resolution V is the sweet spot</h3>
+  <p>You almost always want main effects and two-way interactions estimable free of each other. Three-way and higher interactions are rarely real and are nearly impossible to explain to a sponsor — the <strong>sparsity of effects principle</strong>. Res V delivers exactly that.</p>
+  <p>Res V is <em>free</em> for \(k\le 4\) (it equals the full factorial), and the savings compound after that:</p>
+  <div class="scroll">
+  <table class="dt">
+    <thead><tr><th>k</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>15</th><th>17</th></tr></thead>
+    <tbody>
+      <tr><td class="l">Full \(2^k\)</td><td>4</td><td>8</td><td>16</td><td>32</td><td>64</td><td>128</td><td>256</td><td>512</td><td>1024</td><td>2048</td><td>4096</td><td>32768</td><td>131072</td></tr>
+      <tr><td class="l">Res V FF</td><td>4</td><td>8</td><td>16</td><td>16</td><td>32</td><td>64</td><td>64</td><td>128</td><td>128</td><td>128</td><td>256</td><td>256</td><td>256</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>At \(k=17\): 131,072 runs versus 256. The <code>datafarming</code> Ruby gem generates Res V fractional factorials far larger than JMP can — up to <strong>120 factors in 32,768 DPs</strong>.</p>
+
+  <h4>The two-way tension</h4>
+  <p>Fix \(k\), add runs → resolution goes up. Fix \(n\), add factors → resolution goes down. That single sentence is the whole "Resolution vs. Runs vs. Factors" chart on slide 44.</p>
+
+  <div class="box matters">
+    <div class="tag">Why it matters for simulation</div>
+    <p>Fractional factorials are <strong>screening</strong> instruments: test many factors at two levels, identify the vital few, then follow up with a richer design on that subset. In a data-farming workflow this is the coarse first pass over a 40-parameter agent-based model.</p>
+    <p>But note the hard ceiling: <em>two levels per factor means you can only ever fit a linear (plus interaction) surface.</em> Any curvature is invisible. That limitation is exactly what Module 4 exists to fix — and why a screening fractional factorial should always carry a <strong>center point</strong>, which costs one run and tells you whether curvature is present at all.</p>
+  </div>
+
+  <div class="box watchout">
+    <div class="tag">Watch out</div>
+    <ul>
+      <li><strong>A fractional factorial is not a random subset.</strong> It is a carefully chosen subset — the rows where the defining words all equal \(+1\). Randomly deleting half your \(2^k\) rows destroys orthogonality and gives you nothing.</li>
+      <li><strong>\(2^{k-p}\) is the run count, not the fraction.</strong> The fraction is \(2^{-p}\). \(2^{7-4}=8\) runs; the fraction is \(1/16\).</li>
+      <li><strong>Resolution is the minimum, not the typical.</strong> One 1-with-2 alias anywhere makes the whole design Res III.</li>
+      <li><strong>Aliased ≠ correlated-ish.</strong> Aliased columns are identical or exactly sign-flipped; \(X'X\) is singular for that pair, and only the <em>sum</em> is estimable.</li>
+      <li><strong>Res IV does not save your two-way interactions.</strong> Mains are clear, but two-ways are tangled with each other. If your sponsor's question is "does sensor count interact with speed," Res IV may not answer it.</li>
+    </ul>
+  </div>
+
+  <h4>Self-check</h4>
+  <details class="chk"><summary>A \(2^{6-2}\) design. How many runs? How many aliases does each effect have? What is the fraction?</summary>
+    <div class="ans">Runs: \(2^{6-2}=2^4=16\). Fraction: \(2^{-2}=1/4\) of the \(2^6=64\) full factorial. With \(p=2\) generators the defining relation holds \(2^2=4\) words (including \(I\)), so each effect has \(2^p-1=3\) aliases.</div></details>
+  <details class="chk"><summary>Generators \(D=AB\), \(E=AC\). Write the defining relation and give the resolution.</summary>
+    <div class="ans">\(D=AB\Rightarrow I=ABD\). \(E=AC\Rightarrow I=ACE\). Their product: \(ABD\cdot ACE = A^2BCDE=BCDE\). So \(I=ABD=ACE=BCDE\). Shortest word has length 3 ⇒ <strong>Resolution III</strong>. Check an alias: \(A = A\cdot ABD = BD\) — a main aliased with a two-way, confirming III.</div></details>
+  <details class="chk"><summary>Your software reports \(\hat B = -6.2\) from a Res IV design. What can and cannot you conclude?</summary>
+    <div class="ans">Res IV means \(B\) is aliased only with three-way (or higher) interactions. Under sparsity of effects, \(-6.2\) is a trustworthy estimate of the main effect of \(B\). What you <em>cannot</em> do is trust any two-way interaction estimate from this design — those are aliased with each other, so \(\widehat{AB}=AB+CD\) or similar.</div></details>
+  <details class="chk"><summary>You need main effects and all two-way interactions for 8 factors. What's the smallest two-level design, and what does it cost relative to full factorial?</summary>
+    <div class="ans">Res V for \(k=8\) needs <strong>64 DPs</strong> (a \(2^{8-2}\)). Full factorial is \(2^8=256\). You save 75% of the runs and lose nothing you asked for — only three-way-and-higher interactions get tangled.</div></details>
+  <details class="chk"><summary>Why does a fold-over break main-effect/two-way aliasing?</summary>
+    <div class="ans">Main-effect columns flip sign in the mirror block; two-way interaction columns are products of two flipped signs, so they <em>don't</em> flip. Combining the blocks, the main effect contrast survives and the two-way contribution cancels. Formally, folding on all factors kills every odd-length word from the defining relation, promoting Res III to Res IV.</div></details>
+</section>
+
+<!-- ============ MODULE 4 ============ -->
+<section id="m4">
+  <div class="mod-head"><div class="mod-n">04</div><h2 class="mod">Nonlinearity, the CCD, and Crossed Designs</h2></div>
+  <div class="slides">Deck slides 48–57 · Board companion §4</div>
+
+  <div class="obj">
+    <h4>By the end you can</h4>
+    <ul>
+      <li>Explain why two levels cannot identify curvature (singular \(X'X\)).</li>
+      <li>Assemble a CCD (factorial + star + center) and choose \(\alpha\).</li>
+      <li>Cross a design with a categorical factor and count the runs.</li>
+    </ul>
+  </div>
+
+  <h3>Two points fix a line</h3>
+  <p>Sample a response at only \(x=-1\) and \(x=+1\) and you learn the slope of the chord between them. Whether the truth bulges up, sags down, or runs straight is invisible. To fit a polynomial of degree \(p\) in \(x\), you need at least \(p+1\) <strong>distinct levels</strong> of \(x\):</p>
+  <ul>
+    <li>Line (degree 1) → 2 levels.</li>
+    <li>Quadratic (degree 2) → ≥ 3 levels.</li>
+    <li>Cubic (degree 3) → ≥ 4 levels.</li>
+  </ul>
+  <p>The second-order response-surface model is</p>
+  $$y=\beta_0+\sum_i\beta_i x_i+\sum_i\beta_{ii}x_i^2+\sum_{i<j}\beta_{ij}x_ix_j+\varepsilon.$$
+  <p>It is the \(\beta_{ii}\) terms — pure curvature — that force the third level.</p>
+
+  <div class="box worked">
+    <div class="tag">Worked example — the singularity, in numbers</div>
+    <p>Fit \(y=\beta_0+\beta_1x+\beta_{11}x^2+\varepsilon\). Model-matrix columns are \([\,1\mid x\mid x^2\,]\).</p>
+    <p><strong>Two levels, \(x\in\{-1,+1\}\):</strong> since \((\pm1)^2=1\), the \(x^2\) column is \((1,1)'\) — <em>identical to the intercept column</em>.</p>
+    $$X=\begin{bmatrix}1&-1&1\\1&+1&1\end{bmatrix},\qquad X'X=\begin{bmatrix}2&0&2\\0&2&0\\2&0&2\end{bmatrix},\qquad \det(X'X)=0.$$
+    <p>Rows 1 and 3 of \(X'X\) coincide. Only the sum \(\beta_0+\beta_{11}\) is estimable. Curvature is <em>structurally</em> invisible.</p>
+    <p><strong>Three levels, \(x\in\{-1,0,+1\}\):</strong> now the \(x^2\) column is \((1,0,1)'\neq\) intercept.</p>
+    $$X=\begin{bmatrix}1&-1&1\\1&0&0\\1&+1&1\end{bmatrix},\qquad X'X=\begin{bmatrix}3&0&2\\0&2&0\\2&0&2\end{bmatrix},\qquad \det(X'X)=4\neq 0.$$
+    <p>All three coefficients estimable. <strong>The center point did the work</strong> — and it cost one run.</p>
+    <p><strong>The punchline:</strong> with two levels, <em>no design, however many runs</em>, can separate \(\beta_{11}\) from \(\beta_0\). Replication does not help. This is a rank problem, not a noise problem.</p>
+  </div>
+
+  <h3>The Central Composite Design</h3>
+  <p>A CCD stacks three blocks and reaches three-to-five levels per factor without paying \(3^k\):</p>
+  <ul>
+    <li><strong>Factorial block</strong> \((\pm1)\): \(n_f=2^k\) or \(2^{k-p}\) points. Buys main effects and two-way interactions.</li>
+    <li><strong>Axial / star block</strong> \((\pm\alpha\) on one axis, 0 elsewhere): \(2k\) points. Buys pure quadratic terms \(\beta_{ii}\).</li>
+    <li><strong>Center block</strong> \((0,\dots,0)\): \(n_c\) points. Buys pure-error d.o.f. and the curvature check.</li>
+  </ul>
+  $$N=n_f+2k+n_c$$
+  <p>Choosing the star distance \(\alpha\):</p>
+  <table class="cmp">
+    <tr><th>\(\alpha\)</th><th>Name</th><th>Property</th><th>Levels/factor</th></tr>
+    <tr><td>\(1\)</td><td>Face-centered</td><td>Stays inside the cube — use when a factor cannot physically exceed its range (a probability, a count)</td><td>3</td></tr>
+    <tr><td>\(n_f^{1/4}\)</td><td>Rotatable</td><td>\(\operatorname{Var}(\hat y)\) depends only on distance from the center, not direction</td><td>5</td></tr>
+    <tr><td>\(\sqrt{k}\)</td><td>Spherical</td><td>All non-center points on a common sphere</td><td>5</td></tr>
+  </table>
+
+  <div class="box worked">
+    <div class="tag">Worked example — sizing two CCDs</div>
+    <p><strong>(a) \(k=3\), full factorial core.</strong> \(n_f=2^3=8\); star \(=2\cdot3=6\); center \(=1\).
+    $$N=8+6+1=15\ \text{DPs}$$
+    Compare to a \(3^3=27\)-DP grid. Same second-order model, 44% fewer runs — and the CCD samples 5 levels per factor if \(\alpha\) is rotatable, while the grid samples 3.</p>
+    <p><strong>(b) \(k=5\), Res V fractional core.</strong> \(n_f=2^{5-1}=16\); star \(=2\cdot5=10\); center \(=1\).
+    $$N=16+10+1=27\ \text{DPs}$$
+    A \(3^5\) grid is 243 DPs. You fit the identical full second-order model — \(1+5+10+5=21\) terms — from 27 runs.</p>
+    <p><strong>Rotatable \(\alpha\) for (b):</strong> \(\alpha=n_f^{1/4}=16^{1/4}=2.0\). Levels per factor: \(\{-2,-1,0,1,2\}\).</p>
+    <p><strong>Degrees of freedom check for (b):</strong> 27 rows − 21 terms = 6 left over. Enough for lack-of-fit and a rough \(\hat\sigma^2\); add center points if you want more.</p>
+  </div>
+
+  <div class="box intuition">
+    <div class="tag">Intuition — where a CCD lives</div>
+    <p>Picture the \(k=2\) case. The factorial points are the four corners of a square. The star points sit on the axes at distance \(\alpha\) — north, south, east, west. The center sits at the origin. Corners give you the tilt and the twist; axial points give you the bowl; the center tells you whether the bowl is real.</p>
+    <p>Face-centered (\(\alpha=1\)) puts the stars at the edge midpoints, keeping every run inside the original box. Rotatable pushes them outside the box, which is fine for continuous factors but nonsense for \(P(\text{hit})\in[0.1,0.8]\) if it would drive the value past 1.</p>
+  </div>
+
+  <div class="box deep">
+    <div class="tag">Deep dive — RSM, one steepest-descent step</div>
+    <p>CCDs are the second-order stage of <strong>Response Surface Methodology</strong>, a sequential optimizer (not implemented in this course, but the logic shows up on exams):</p>
+    <ol>
+      <li>Pick factors and ranges; run a low-resolution fractional factorial <em>with a center point</em>.</li>
+      <li>Fit a first-order model; test for lack of fit (i.e., curvature).</li>
+      <li><strong>No curvature</strong> → step along steepest descent (if minimizing); recenter; repeat from 1.</li>
+      <li><strong>Curvature detected</strong> → add the star points, completing a CCD.</li>
+      <li>Fit the second-order model; optimize by calculus, canonical analysis, or JMP's desirability function.</li>
+    </ol>
+    <p><strong>The step, in numbers.</strong> Fitted (coded): \(\hat y = 42 - 3.0x_1 + 1.5x_2\). To <em>decrease</em> \(\hat y\), move along \(-(b_1,b_2)=(+3.0,-1.5)\): raise \(x_1\), lower \(x_2\). Anchor the largest coefficient at one unit per step: \(x_1\) moves \(+1\), so \(x_2\) moves \(-1.5/3.0=-0.5\).</p>
+    <table class="dt">
+      <thead><tr><th>Step</th><th>\(x_1\)</th><th>\(x_2\)</th><th>Observed \(\bar y\)</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>0</td><td>0</td><td>42.1</td></tr>
+        <tr><td>1</td><td>1</td><td>−0.5</td><td>38.4</td></tr>
+        <tr><td>2</td><td>2</td><td>−1.0</td><td>35.9</td></tr>
+        <tr><td>3</td><td>3</td><td>−1.5</td><td>36.8 ← worse: stop</td></tr>
+      </tbody>
+    </table>
+    <p>Re-center at step 2, refit a first-order model there, and continue. Each move is guided by a cheap local model — a handful of runs per step, never a grid over the whole region.</p>
+  </div>
+
+  <h3>Crossed designs: different level counts per factor</h3>
+  <p>Everything so far gave every factor the same number of levels. Sometimes you cannot: Mission ∈ {Attack, Patrol, Defend} has exactly 3 levels and no midpoint. The simplest fix is <strong>crossing</strong>: for each DP of Design 1, run <em>every</em> DP of Design 2.</p>
+  $$n_d = (\text{DPs in Design 1})\times(\text{DPs in Design 2})$$
+
+  <div class="box worked">
+    <div class="tag">Worked example — gummy bears, and then Mission</div>
+    <p><strong>(a) Launch Position at 2 levels crossed with Number of Books at 3 levels:</strong>
+    $$n_d = 2^1\times 3^1 = 6\ \text{DPs}.$$
+    Replicate \(n_r=4\) times (the launcher is stochastic): total runs \(= n_d\cdot n_r = 24\).</p>
+    <p><strong>(b) The Module 8 scenario.</strong> A Res V FF for 5 continuous factors needs 16 DPs. Crossing with 3-level Mission:
+    $$3\times 16 = 48\ \text{DPs}.$$
+    Cross Mission with the Res V <em>CCD</em> (27 DPs) instead: \(3\times 27=81\) DPs.</p>
+    <p><strong>Read the cost.</strong> Crossing multiplies. Every categorical level you add multiplies the entire design again. Three missions is a \(3\times\) tax; five missions would be \(5\times\). This is exactly the pain the NOAB design (Module 6) was invented to remove.</p>
+  </div>
+
+  <div class="box watchout">
+    <div class="tag">Watch out</div>
+    <ul>
+      <li><strong>Center point ≠ curvature estimate.</strong> A center point <em>detects</em> curvature (mean at center vs. mean at corners) but by itself cannot say <em>which</em> factor is curved. That takes axial points, one pair per factor.</li>
+      <li><strong>Rotatable \(\alpha\) can leave the feasible region.</strong> \(\alpha=2\) on a factor coded from \(P=0.5\) to \(P=0.9\) asks for \(P=1.1\). Use face-centered, or re-code with a narrower factorial box.</li>
+      <li><strong>\(\alpha\) uses \(n_f\), not \(N\).</strong> \(\alpha=n_f^{1/4}\) is the fourth root of the <em>factorial block size</em>.</li>
+      <li><strong>A CCD tops out at second order.</strong> Three (or five) levels cannot see a cubic. Don't promise a sponsor a cubic response surface from a CCD.</li>
+      <li><strong>Crossing multiplies; it doesn't add.</strong> \(3+27\neq81\).</li>
+    </ul>
+  </div>
+
+  <div class="box matters">
+    <div class="tag">Why it matters for simulation</div>
+    <p>Simulation responses are rarely linear. Attrition curves saturate, queue delays blow up near \(\rho=1\), detection probabilities are sigmoid. A two-level screening design that reports "sensor count has a positive effect" may be describing the chord across a knee in the curve — and the recommendation it implies (buy more sensors) may be exactly wrong past the knee.</p>
+    <p>The cheap insurance is a <strong>center point in every screening design</strong>. One extra run tells you whether the linear metamodel is lying to you. If it is, you already know to add the star block.</p>
+  </div>
+
+  <h4>Self-check</h4>
+  <details class="chk"><summary>Why can't replication rescue curvature estimation from a two-level design?</summary>
+    <div class="ans">Because \(\det(X'X)=0\) is a <em>rank deficiency</em>, not a precision problem. Replication reduces \(\sigma^2/m\), but the \(x^2\) column is still identical to the intercept column no matter how many copies of each row you stack. You cannot invert a singular matrix by adding duplicate rows.</div></details>
+  <details class="chk"><summary>Size a CCD for \(k=4\) with a full factorial core, 3 center points, and give the rotatable \(\alpha\).</summary>
+    <div class="ans">\(n_f=2^4=16\), star \(=2\cdot4=8\), center \(=3\). \(N=16+8+3=27\). Rotatable \(\alpha=n_f^{1/4}=16^{1/4}=2.0\). Compare \(3^4=81\).</div></details>
+  <details class="chk"><summary>A CCD for 5 factors is crossed with a 4-level categorical factor. How many DPs, and what's the alternative?</summary>
+    <div class="ans">\(4\times 27=108\) DPs. The alternative is a NOAB design (Module 6), which handles the categorical factor <em>inside</em> the design — nearly orthogonal and nearly balanced — instead of multiplying the whole thing by 4. The catalogued 128-DP NOAB handles far more factors than this for the same price.</div></details>
+  <details class="chk"><summary>Your first-order fit is \(\hat y = 20 + 5x_1 - 2x_2\) and you want to <em>maximize</em> \(y\). What's the first step?</summary>
+    <div class="ans">Steepest <em>ascent</em>: move along \(+(b_1,b_2)=(+5,-2)\). Anchor the largest coefficient: \(x_1\) moves \(+1\), \(x_2\) moves \(-2/5=-0.4\). Simulate along that ray, stop when \(\bar y\) stops improving, recenter, refit.</div></details>
+</section>
+<!-- ============ MODULE 5 ============ -->
+<section id="m5">
+  <div class="mod-head"><div class="mod-n">05</div><h2 class="mod">Space-Filling Designs: Latin Hypercubes and the NOLH</h2></div>
+  <div class="slides">Deck slides 58–81 · Board companion §5</div>
+
+  <div class="obj">
+    <h4>By the end you can</h4>
+    <ul>
+      <li>Construct a Latin hypercube from permutations and state its stratification property.</li>
+      <li>Explain why a random LH can be correlated, and what the NOLH fixes.</li>
+      <li>Size a rotate-and-stack NOLH: \(N=n+(t-1)(n-1)\).</li>
+    </ul>
+  </div>
+
+  <h3>What a Latin hypercube is</h3>
+  <p>An \(n\)-design-point, \(k\)-factor Latin hypercube is a run matrix in which <strong>every column is a permutation of \(1,2,\dots,n\)</strong>. Those integers index \(n\) equal-width bins across the factor's range.</p>
+  <p>The consequence is <strong>stratification</strong>: each factor's range is split into \(n\) bins and exactly one design point lands in each. Every one-dimensional projection is perfectly uniform — each factor is sampled once at each of its \(n\) levels. It generalizes the Latin square (one symbol per row and per column) to \(k\) dimensions.</p>
+  <p>Crucially, this holds <em>no matter how large \(k\) is</em>. That decoupling — <strong>the number of runs is set by \(n\), not by \(k\)</strong> — is why an LH can sample 20 factors in 33 runs. You cannot say that about anything in Modules 2–4.</p>
+
+  <div class="box deep">
+    <div class="tag">Deep dive — the formal construction</div>
+    <p>Choose \(k\) independent random permutations \(\pi_1,\dots,\pi_k\) of \(\{1,\dots,n\}\). Design point \(i\) has coded coordinates \(\big(\pi_1(i),\dots,\pi_k(i)\big)\), mapped to factor \(j\)'s natural range \([a_j,b_j]\) at bin midpoints:</p>
+    $$x_{ij}=a_j+\frac{\pi_j(i)-\tfrac12}{n}\,(b_j-a_j).$$
+    <p>Two facts follow immediately:</p>
+    <ul>
+      <li>There are \((n!)^k\) possible Latin hypercubes. For \(n=17,k=5\) that is about \(10^{72}\). The space of LHs is enormous — <em>and most of them are bad.</em></li>
+      <li>For two random columns, the sample correlation has \(E[r]=0\) but \(\operatorname{Var}(r)=\dfrac{1}{n-1}\). So \(|r|\) is small in expectation but <strong>not zero</strong>. With \(n=17\), the standard deviation of \(r\) is \(1/4=0.25\) — you can easily draw a design with \(|r|>0.4\) between two factors.</li>
+    </ul>
+    <p>Optimized LHs (maximin, NOLH) search that huge space for a member with correlations driven toward zero and good multi-dimensional coverage.</p>
+  </div>
+
+  <div class="box worked">
+    <div class="tag">Worked example — a random LH that fails</div>
+    <p>A 6-DP, 2-factor LH. Each column is a permutation of \(\{1,\dots,6\}\), so stratification is perfect:</p>
+    <table class="dt">
+      <thead><tr><th>DP</th><th>Factor 1</th><th>Factor 2</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>1</td><td>4</td></tr><tr><td>2</td><td>5</td><td>1</td></tr>
+        <tr><td>3</td><td>6</td><td>2</td></tr><tr><td>4</td><td>4</td><td>5</td></tr>
+        <tr><td>5</td><td>3</td><td>3</td></tr><tr><td>6</td><td>2</td><td>6</td></tr>
+      </tbody>
+    </table>
+    <p>Both columns are legitimate permutations. Yet plot them and the points slope hard downward: the two factors are strongly <em>negatively</em> correlated. Not completely confounded — you could still fit a regression — but the standard errors are inflated and the joint space is poorly covered.</p>
+    <p><strong>Diagnosis.</strong> Stratification is a <em>marginal</em> (1-D) property. It says nothing about the <em>joint</em> distribution. A random LH guarantees good 1-D projections and gambles on everything else. Variance of \(r\) here is \(1/(6-1)=0.2\), so \(\text{sd}(r)\approx 0.45\). Bad draws are ordinary.</p>
+    <p><strong>Fix.</strong> Don't draw at random. Use an algorithm that <em>guarantees</em> low pairwise correlations — the Nearly Orthogonal Latin Hypercube of Cioppa and Lucas.</p>
+  </div>
+
+  <h3>The NOLH</h3>
+  <p><strong>Near orthogonality</strong> means the maximum absolute pairwise correlation is \(\le 0.05\). The NOLH achieves that <em>and</em> space-filling simultaneously, handling up to 29 factors.</p>
+  <p>The coded base designs were discovered by the Cioppa/Lucas algorithm and <strong>catalogued</strong> — you look them up, you don't re-derive them. Two implementations you will use:</p>
+  <ul>
+    <li><code>datafarming</code> Ruby gem NOLH generator — up to 100 factors with 512 DPs.</li>
+    <li><code>NOLHdesigns_v9.xlsm</code> Excel workbook — catalogued designs, up to 29 factors with 257 DPs.</li>
+  </ul>
+  <p><strong>The number of DPs equals the number of levels of the base design.</strong> A 33-DP base NOLH tests 33 levels per factor. Coded values are converted to natural values using your low value, high value, and decimal places.</p>
+
+  <div class="box intuition">
+    <div class="tag">Intuition — one extra run buys an enormous amount</div>
+    <p>A \(2^4\) factorial uses 16 DPs and gives each factor 2 levels; adding a fifth factor requires 32 DPs.</p>
+    <p>A 17-DP NOLH uses <em>one more run</em> and gives each factor 17 levels, better coverage of the interior — <strong>and you could add three more factors without a single additional design point.</strong></p>
+    <p>At larger scale it's absurd: a \(4^4\) factorial is 256 DPs for 4 factors at 4 levels. A 257-DP NOLH gives you 257 levels per factor and room for up to <em>29</em> factors.</p>
+    <p>That is the "decoupling of runs from factors" claim. Gridded designs pay for factors in the exponent. Space-filling designs pay for them in a table lookup.</p>
+  </div>
+
+  <h3>Rotating and stacking</h3>
+  <p>Want more design points from the same base? <strong>Stack.</strong> Generate the NOLH again for the same factors and ranges but with the <em>factors in a different order</em> — that reordering is the "rotation." Concatenate the stacks, then sort the columns back into factor order.</p>
+  <p>Two details that get tested:</p>
+  <ul>
+    <li>If you <em>don't</em> reorder the factors, you get the exact same design back — you have merely replicated it.</li>
+    <li>The center point is shared across stacks, so it is removed from every stack after the first. Each additional stack adds \(n-1\) DPs.</li>
+  </ul>
+  $$\boxed{N=n+(t-1)(n-1)}$$
+  <p>where \(n\) is the base size and \(t\) the number of stacks.</p>
+  <p><strong>Stacking increases DPs and space-filling but does not change the number of levels.</strong> A 33-DP NOLH stacked twice has 65 DPs and still 33 levels per factor.</p>
+
+  <div class="box worked">
+    <div class="tag">Worked example — two ways to get more sampling</div>
+    <p>You start with the 17-DP base NOLH (17 levels/factor).</p>
+    <p><strong>Option 1 — add a stack.</strong> \(t=2\), \(n=17\):
+    $$N = 17+(2-1)(17-1)=17+16=33\ \text{DPs},\quad \text{still } 17\text{ levels/factor}.$$
+    More DPs ⇒ more estimable terms ⇒ a more complicated response surface can be captured. Also mitigates the correlation damage from rounding discrete factors slightly better than Option 2.</p>
+    <p><strong>Option 2 — use a larger base design.</strong> Move to the 33-DP base:
+    $$N=33\ \text{DPs},\quad 33\text{ levels/factor}.$$
+    More DPs <em>and</em> finer sampling. Use this when the fitted models look inadequate (low \(R^2\), residual patterns) or when you need fine resolution — to test 0.00 to 1.00 in ~0.02 increments you want ~50 levels.</p>
+    <p><strong>Same run count, different currency.</strong> Option 1 spends the 16 new runs on <em>coverage</em>; Option 2 spends them on <em>resolution</em>. Both are 33 DPs.</p>
+    <p><strong>Three stacks of the 33-DP base:</strong> \(N=33+(3-1)(32)=33+64=97\) DPs, still 33 levels.</p>
+  </div>
+
+  <div class="box worked">
+    <div class="tag">Worked example — driving the generator</div>
+    <p>Two stacks of the smallest base design that accommodates 5 factors:</p>
+    <p><code>generate_design.rb -d nolh -k 5 -s 2 &gt; nolh_design.csv</code></p>
+    <ul>
+      <li><code>-d nolh</code> — design type</li>
+      <li><code>-k 5</code> — five factors</li>
+      <li><code>-s 2</code> — two stacks</li>
+      <li>no <code>-l</code> given ⇒ smallest base that fits 5 factors (17 DPs) ⇒ \(N=17+16=33\)</li>
+    </ul>
+    <p>Force the 33-level base instead: <code>generate_design.rb -d nolh -k 5 -l 33 -s 2 &gt; nolh_design.csv</code> ⇒ \(N=33+32=65\). (That's a lowercase <code>l</code>, not a one.)</p>
+    <p>To get ranges and decimal places baked in rather than rescaling by hand:</p>
+    <p><code>generate_design.rb -d nolh -k 5 -s 2 -o &gt; output_yaml.txt</code> → edit the factor spec → save as <code>my_input_yaml.txt</code> → <code>generate_design.rb -i &lt; my_input_yaml.txt</code></p>
+  </div>
+
+  <div class="box watchout">
+    <div class="tag">Watch out</div>
+    <ul>
+      <li><strong>Stacking without rotating is replication.</strong> Same design twice, zero new information about the surface.</li>
+      <li><strong>The \(-1\) in \(N=n+(t-1)(n-1)\) is the shared center point.</strong> Forgetting it is the single most common arithmetic slip on this formula.</li>
+      <li><strong>Stacks buy DPs, not levels.</strong> If your problem is "sampling too coarse," stacking will not fix it — go to a larger base.</li>
+      <li><strong>Rounding breaks near-orthogonality.</strong> The NOLH is built for continuous factors. Rounding a column to integers (or to a categorical code) pushes \(\max|\rho|\) above 0.05. Adding stacks partially mitigates. Always <em>check</em> the realized correlation matrix after rounding — don't assume the catalogued property survived.</li>
+      <li><strong>Confounding is "less well defined" for space-filling designs.</strong> There is no defining relation, no resolution. You get low correlations, not clean alias chains. Different vocabulary; don't mix them.</li>
+    </ul>
+  </div>
+
+  <div class="box matters">
+    <div class="tag">Why it matters for simulation</div>
+    <p>This is the workhorse of data farming, and the reason is a list:</p>
+    <ul>
+      <li><strong>Efficient</strong> in DPs.</li>
+      <li><strong>Space-filling</strong> — for any pair of factors you see a variety of level combinations, so interactions and curvature can both surface.</li>
+      <li><strong>Flexible</strong> — usable for screening <em>and</em> for fitting complex metamodels (regression, trees, splines, GPs), because you never committed to a model form when you built it.</li>
+      <li><strong>Decoupled</strong> — add factors up to the design's capacity without adding runs.</li>
+      <li><strong>No replication or model assumptions required</strong> — ideal for deterministic simulations, and for any response surface whose form is unknown.</li>
+    </ul>
+    <p>That last point is the deep one, and it connects to Module 7: a space-filling design is a <strong>bias hedge</strong>. It refuses to bet on a model form, so it cannot be badly wrong about one.</p>
+  </div>
+
+  <h4>Self-check</h4>
+  <details class="chk"><summary>A 129-DP base NOLH, 3 stacks. How many design points, and how many levels per factor?</summary>
+    <div class="ans">\(N=129+(3-1)(128)=129+256=385\) DPs. Levels per factor: still <strong>129</strong>. Stacking never adds levels.</div></details>
+  <details class="chk"><summary>Every column of your LH is a valid permutation of \(1..n\). Is the design good?</summary>
+    <div class="ans">You know only that it is perfectly stratified in every 1-D projection. It could still have \(|\rho_{12}|=0.7\). Stratification is a marginal property; orthogonality is a joint property. Compute the pairwise correlation matrix before you trust it.</div></details>
+  <details class="chk"><summary>You need to sample \(P(\text{kill})\) from 0.70 to 0.95 in steps of about 0.005. Which NOLH base?</summary>
+    <div class="ans">The range spans 0.25; steps of 0.005 need about \(0.25/0.005 = 50\) levels. The 17- and 33-DP bases are too coarse; go to the <strong>65-DP base or larger</strong> (65 levels). Adding stacks to the 33-DP base would give you more DPs but still only 33 levels — the wrong lever.</div></details>
+  <details class="chk"><summary>Why does \(\operatorname{Var}(r)=1/(n-1)\) argue for the NOLH rather than "just draw a few random LHs and pick the best"?</summary>
+    <div class="ans">You could — that's essentially what maximin/NOLH search algorithms do, but exhaustively and with a guarantee. Drawing a handful by hand from a space of \((n!)^k\) candidates gives you no bound on \(\max|\rho|\). The NOLH is catalogued precisely so you get \(\le 0.05\) without searching.</div></details>
+</section>
+
+<!-- ============ MODULE 6 ============ -->
+<section id="m6">
+  <div class="mod-head"><div class="mod-n">06</div><h2 class="mod">The Nearly Orthogonal and Balanced (NOAB) Design</h2></div>
+  <div class="slides">Deck slides 82–86</div>
+
+  <div class="obj">
+    <h4>By the end you can</h4>
+    <ul>
+      <li>Say when a NOAB beats a NOLH — mixes of continuous, discrete, and categorical factors.</li>
+      <li>Describe what it balances (categorical levels) while staying nearly orthogonal.</li>
+    </ul>
+  </div>
+
+  <h3>The gap the NOAB fills</h3>
+  <p>The NOLH is built for continuous factors. Two things go wrong when your model has anything else:</p>
+  <ol>
+    <li><strong>Rounding degrades near-orthogonality.</strong> Round a NOLH column to integers or to a 3-level categorical code and \(\max|\rho|\) climbs past 0.05.</li>
+    <li><strong>Crossing is expensive.</strong> The alternative — cross the categorical factor with a NOLH over the rest — multiplies your run count by the number of levels (Module 4).</li>
+  </ol>
+  <p>NPS PhD students <strong>LTC Helcio Vieira, Jr.</strong> and <strong>LTC Alex MacCalman</strong> each built flexible generators that handle a mix of categorical, discrete, and continuous factors directly. Vieira's uses a mixed-integer program; MacCalman's uses a genetic algorithm.</p>
+
+  <h3>Two properties, jointly optimized</h3>
+  <ul>
+    <li><strong>Nearly orthogonal.</strong> Minimize pairwise correlations among continuous columns, discrete columns, <em>and the dummy indicator variables</em> that encode the categorical factors. That last clause is the innovation — a categorical factor with \(\phi\) levels becomes \(\phi-1\) dummies, and it's <em>those</em> columns that must be decorrelated from everything else.</li>
+    <li><strong>Nearly balanced.</strong> Minimize imbalance: the number of times each level of a categorical factor appears should be close to equal.</li>
+  </ul>
+
+  <div class="box intuition">
+    <div class="tag">Intuition — why balance is a separate requirement</div>
+    <p>Orthogonality says the dummy columns don't co-vary with the other factors. Balance says each category gets a fair share of the runs.</p>
+    <p>Suppose Mission = Attack appears in 40 of 50 runs and Defend in 3. Even if the Mission dummies are uncorrelated with Speed, you have almost no data on Defend: the standard error of that level's effect is enormous, and any interaction involving Defend is essentially unestimable. Orthogonality protects against <em>bias</em>; balance protects against <em>variance concentrated in the levels you sampled least</em>.</p>
+    <p>Perfect balance (0% imbalance) means every level is sampled equally often. The NOAB doesn't demand perfection — it <em>bounds</em> the drift.</p>
+  </div>
+
+  <div class="box worked">
+    <div class="tag">Worked example — the imbalance bound</div>
+    <p><strong>Setup.</strong> Maximum allowed imbalance \(\alpha=0.2\); design has \(n=50\) DPs; factor \(c\) has \(\phi_c=5\) levels.</p>
+    <p><strong>Ideal count per level:</strong>
+    $$\lambda_c=\frac{n}{\phi_c}=\frac{50}{5}=10.$$</p>
+    <p><strong>Allowed window:</strong>
+    $$(1-\alpha)\lambda_c \le \#\{\text{times a level is sampled}\}\le(1+\alpha)\lambda_c$$
+    $$0.8\times 10 \le \#\le 1.2\times 10 \quad\Longrightarrow\quad \boxed{8\le \#\le 12}$$</p>
+    <p>Any level appearing 7 times or 13 times violates the constraint; the generator rejects that candidate design.</p>
+    <p><strong>Second case, to see the sensitivity.</strong> \(n=128\), \(\phi_c=3\), \(\alpha=0.1\): \(\lambda_c=128/3\approx 42.67\), window \(\approx[38.4,\,46.9]\), i.e. each mission appears 39–46 times. Tightening \(\alpha\) shrinks the window and may make the design infeasible at that \(n\).</p>
+  </div>
+
+  <h3>Using the catalogued templates</h3>
+  <p><code>NOAB_Mixed_Designs_v5beta.xlsx</code> ships three templates, one per sheet:</p>
+  <table class="cmp">
+    <tr><th>Template</th><th>Capacity</th><th>DPs</th></tr>
+    <tr><td>Small</td><td>up to 75 factors</td><td>128</td></tr>
+    <tr><td>Medium</td><td>up to 150 factors</td><td>256</td></tr>
+    <tr><td>Large</td><td>up to 300 factors</td><td>512</td></tr>
+  </table>
+  <p>Fill in only the columns you need — e.g. 5 two-level, 1 three-level, 1 five-level, and 10 continuous factors — then copy and paste out the columns you used. Many columns are hidden in the workbook snapshot, so you see one exemplar of each type.</p>
+
+  <div class="box matters">
+    <div class="tag">Why it matters for simulation</div>
+    <p>Real DoD simulation models are <em>mixed</em>. A combat model has continuous factors (speed, detection range), discrete counts (number of sensors, number of UAVs), and categoricals (mission type, ROE, weapon loadout). The NOLH handles one of those three cleanly.</p>
+    <p>The efficiency argument is decisive. The Module 8 scenario has 5 continuous-ish factors plus 3-level Mission:</p>
+    <table class="cmp">
+      <tr><th>Approach</th><th>DPs</th><th>Note</th></tr>
+      <tr><td>Mission × Res V CCD</td><td>81</td><td>Only 5 levels/continuous factor</td></tr>
+      <tr><td>Mission × 33-DP NOLH</td><td>99</td><td>Crossing tax of 3×</td></tr>
+      <tr><td>65-DP NOLH with Mission coded 1/2/3</td><td>65</td><td>Rounding inflates \(\max|\rho|\)</td></tr>
+      <tr><td><strong>128-DP catalogued NOAB</strong></td><td><strong>128</strong></td><td>Handles the mix directly; room for many more factors at the same price</td></tr>
+    </table>
+    <p>The NOAB looks like the most expensive row until you notice it would accommodate <em>75</em> factors for that same 128 runs. Its cost is flat in \(k\); crossing's is multiplicative.</p>
+  </div>
+
+  <div class="box watchout">
+    <div class="tag">Watch out</div>
+    <ul>
+      <li><strong>Balance applies to categorical factors, not continuous ones.</strong> A continuous factor's "levels" are bin midpoints; balance is about how often each <em>category</em> appears.</li>
+      <li><strong>\(\alpha\) here is an imbalance tolerance</strong>, unrelated to the CCD's star distance \(\alpha\) or to a Type I error rate. Three different \(\alpha\)s in one course.</li>
+      <li><strong>NOAB still can't fit all second-order terms</strong> unless the continuous block uses a 2nd-Order NOLH. Same limitation as the plain NOLH.</li>
+      <li><strong>Confounding remains "less well defined."</strong> As with any space-filling design, you get correlations, not alias chains.</li>
+    </ul>
+  </div>
+
+  <h4>Self-check</h4>
+  <details class="chk"><summary>\(n=256\), a 4-level categorical factor, \(\alpha=0.15\). Give the allowed count window per level.</summary>
+    <div class="ans">\(\lambda=256/4=64\). Window: \(0.85(64)=54.4\) to \(1.15(64)=73.6\), so each level must appear between 55 and 73 times (integer counts inside the bound).</div></details>
+  <details class="chk"><summary>Why does the NOAB decorrelate <em>dummy variables</em> rather than the categorical column itself?</summary>
+    <div class="ans">Because a categorical column's numeric codes (1,2,3) are meaningless as a scale — correlating "Speed" with "Mission = 2.4" is nonsense. The regression metamodel will encode Mission as \(\phi-1\) indicator columns, and those are the columns that actually enter \(X\). Decorrelating them is decorrelating what \(X'X\) will actually see.</div></details>
+  <details class="chk"><summary>Your model has 6 continuous factors and one 3-level categorical. Would you use the 128-DP NOAB or a 65-DP stacked NOLH with the categorical rounded?</summary>
+    <div class="ans">Either is defensible; state the tradeoff. The 65-DP NOLH is cheaper and adequate <em>if</em> you check the realized \(\max|\rho|\) and the Mission balance and both are acceptable. The 128-DP NOAB guarantees both by construction, gives you headroom to add factors for free, and is what you'd defend to a sponsor. Deck's own recommendation for this scenario: the NOAB.</div></details>
+</section>
+<!-- ============ MODULE 7 ============ -->
+<section id="m7">
+  <div class="mod-head"><div class="mod-n">07</div><h2 class="mod">Custom &amp; Optimal Designs</h2></div>
+  <div class="slides">Deck slides 87–105 · Board companion §6–§7 · Spiral 3 of 3</div>
+
+  <div class="obj">
+    <h4>By the end you can</h4>
+    <ul>
+      <li>State the D / A / E / I / G criteria and their geometric meaning.</li>
+      <li>Pose the design search itself as an optimization problem, and describe how exchange algorithms attack it.</li>
+      <li>Generate a constrained optimal design in software and check its efficiency.</li>
+      <li>Choose optimal vs. space-filling via the bias–variance hedge.</li>
+    </ul>
+  </div>
+
+  <h3>Three families of "good"</h3>
+  <table class="cmp">
+    <tr><th>Family</th><th>Question it asks</th><th>Objective</th><th>Who uses it</th></tr>
+    <tr><td><strong>Correlation-based</strong></td><td>How correlated are the columns of \(X\)?</td><td>Minimize \(\max_{i\neq j}|\rho_{ij}|\)</td><td>NOLH, NOAB</td></tr>
+    <tr><td><strong>Distance-based</strong></td><td>How spread are the points?</td><td>Maximin: maximize \(\min_{i\neq j}\|x_i-x_j\|\)</td><td>Space-filling designs</td></tr>
+    <tr><td><strong>Discrepancy-based</strong></td><td>How evenly do points fill space?</td><td>Compare #points in a box vs. box volume</td><td>Quasi-Monte Carlo, uniform designs</td></tr>
+  </table>
+  <p>Optimal designs add a fourth idea: pick the criterion from the <em>statistical</em> consequence you care about.</p>
+
+  <h3>The criteria</h3>
+  <p>For \(y=X\beta+\varepsilon\) with \(\operatorname{Var}(\varepsilon)=\sigma^2I\), we have \(\operatorname{Var}(\hat\beta)=\sigma^2(X'X)^{-1}\). Every criterion is a functional of the <strong>information matrix</strong> \(X'X\) or its inverse. They split into two families by what they protect.</p>
+
+  <table class="cmp">
+    <tr><th>Criterion</th><th>Target</th><th>Definition</th><th>Geometry</th><th>Use when</th></tr>
+    <tr><td><strong>D</strong></td><td>coefficients \(\hat\beta\)</td><td>maximize \(\det(X'X)\)</td><td>shrink the <em>area</em> of the confidence ellipsoid (\(\propto ab\))</td><td><strong>screening</strong> — which factors matter</td></tr>
+    <tr><td><strong>A</strong></td><td>coefficients</td><td>minimize \(\operatorname{tr}\big((X'X)^{-1}\big)\)</td><td>shrink \(a^2+b^2\) — average variance of the \(\hat\beta_j\)</td><td>all coefficients equally important</td></tr>
+    <tr><td><strong>E</strong></td><td>coefficients</td><td>maximize the smallest eigenvalue of \(X'X\)</td><td>shrink the <em>longest</em> axis \(\max(a,b)\) — best worst direction</td><td>guard against one badly-estimated direction</td></tr>
+    <tr><td><strong>I</strong> (IV/V)</td><td>predictions \(\hat y\)</td><td>minimize average prediction variance over \(R\)</td><td>flatten the <em>average height</em> of \(d(x)\)</td><td><strong>prediction / optimization</strong></td></tr>
+    <tr><td><strong>G</strong></td><td>predictions</td><td>minimize \(\max_{x\in R} d(x)\)</td><td>flatten the <em>peak</em> of \(d(x)\)</td><td>worst-case prediction guarantees</td></tr>
+  </table>
+
+  <p>where \(d(x)=f(x)'(X'X)^{-1}f(x)\) is the scaled prediction variance at \(x\), \(f(x)\) is the model expansion of the point, and \(\operatorname{Var}(\hat y(x))=\sigma^2 d(x)\).</p>
+
+  <div class="box intuition">
+    <div class="tag">Intuition — same design, two lenses</div>
+    <p><strong>Coefficient lens.</strong> The joint confidence region for \(\beta\) is an ellipsoid \(\{\beta:(\beta-\hat\beta)'X'X(\beta-\hat\beta)\le c\}\) whose semi-axes are \(\propto\sqrt{\text{eig}\big((X'X)^{-1}\big)}\). D shrinks its volume. A shrinks the sum of squared semi-axes. E shrinks the longest semi-axis. All three are different summaries of the <em>same</em> eigenvalue spectrum.</p>
+    <p><strong>Prediction lens.</strong> Plot \(d(x)\) across the region — a variance curve, typically bowl-shaped, low at the center and high at the edges. I shrinks the area under it. G shrinks its peak.</p>
+    <p><strong>Mnemonic:</strong> D, A, E reshape the ellipsoid (you care about \(\hat\beta\)). I, G flatten the variance curve (you care about \(\hat y\)). <em>Match the criterion to your goal.</em> Screening ⇒ D. Prediction and optimization ⇒ I.</p>
+  </div>
+
+  <div class="box deep">
+    <div class="tag">Deep dive — one spectrum, five summaries</div>
+    <p>Let \(\lambda_1\ge\cdots\ge\lambda_p\) be the eigenvalues of \((X'X)^{-1}\) — the variances along the ellipsoid's principal axes. Then the coefficient-based criteria are just different means:</p>
+    $$\text{D: }\min\prod_i\lambda_i\ \text{(geometric)}\qquad \text{A: }\min\sum_i\lambda_i\ \text{(arithmetic)}\qquad \text{E: }\min\lambda_1\ \text{(max)}$$
+    <p>And the prediction-based criteria aggregate \(d(x)\) over the region \(R\), using the <strong>region moment matrix</strong> \(M_R=\frac{1}{|R|}\int_R f(x)f(x)'\,dx\):</p>
+    $$\text{I: }\min\operatorname{tr}\big((X'X)^{-1}M_R\big)\qquad \text{G: }\min_{\xi}\max_{x\in R}d(x)$$
+    <p>Efficiencies, reported by software so you can compare designs of different sizes:</p>
+    $$\text{D-eff}=\left(\frac{|X'X|}{|X'X|_{\max}}\right)^{1/p},\qquad \text{G-eff}=\frac{p}{\max_x d(x)}$$
+    <p><strong>Connecting back to Module 2.</strong> For a \(2^k\) design in coded units \(X'X=nI\), so all \(\lambda_i=1/n\): the ellipsoid is a sphere. D, A, and E all agree, and all are optimal. <em>Orthogonal designs are optimal designs</em> — the classical designs are the special case where the optimization has a closed-form answer.</p>
+  </div>
+
+  <div class="box worked">
+    <div class="tag">Worked example — the optimal design depends on the model</div>
+    <p>One factor, \(n=3\) runs in \([-1,1]\). Two candidates: \(A=\{-1,0,1\}\) (spread out) and \(B=\{-1,1,1\}\) (replicate an end).</p>
+    <table class="dt">
+      <thead><tr><th>Assumed model</th><th>\(\det(X'X)\) for A</th><th>\(\det(X'X)\) for B</th><th>D-optimal</th></tr></thead>
+      <tbody>
+        <tr><td class="l">Line: \(f(x)=(1,x)'\)</td><td>6</td><td>8</td><td><b>B</b></td></tr>
+        <tr><td class="l">Quadratic: \(f(x)=(1,x,x^2)'\)</td><td>4</td><td>0</td><td><b>A</b></td></tr>
+      </tbody>
+    </table>
+    <p><strong>Line model.</strong> \(X_A'X_A=\begin{bmatrix}3&0\\0&2\end{bmatrix}\), det 6. \(X_B'X_B=\begin{bmatrix}3&1\\1&3\end{bmatrix}\), det 8. D pushes every run to the boundary — a center run "wastes" determinant when you only need a slope. <strong>B wins.</strong></p>
+    <p><strong>Quadratic model.</strong> B's two identical rows make \(X\) rank-deficient: \(\det(X'X)=\det(X)^2=0\). Curvature is unestimable — this is Module 4's singularity again. The center point becomes essential. <strong>A wins, and B is not merely worse, it is invalid.</strong></p>
+    <p><strong>The lesson.</strong> The optimal design is <em>conditional on the model you declared</em>. Change the model and the answer flips completely. Which is why the software workflow forces you to specify the model <em>before</em> it will generate a design — and why an optimal design is only as good as that assumption.</p>
+  </div>
+
+  <h3>The design search is itself an optimization problem</h3>
+  <p>When you click <em>Make Design</em>, the software solves</p>
+  $$\max_{x_1,\dots,x_n\in R}\ \det(X'X)\quad[\text{D}]\qquad\text{or}\qquad \min_{x_1,\dots,x_n\in R}\ \operatorname{tr}\big((X'X)^{-1}M_R\big)\quad[\text{I}]$$
+  <p>where row \(i\) of \(X\) is the model expansion \(f(x_i)'\) of run \(i\). <strong>The decision variables are the runs themselves.</strong></p>
+  <p>You supply four things: the model \(f(\cdot)\), the region \(R\) (ranges plus constraints like \(X_1<X_2\)), the run budget \(n\), and the criterion. Change any one and the "optimal" design changes.</p>
+  <p>It is hard: nonconvex, many local optima, and combinatorially many candidates. Choosing 12 of 27 candidate points is \(\binom{27}{12}\approx 1.7\times10^7\) ways; choosing 48 of \(3^6=729\) is \(\approx 4\times10^{75}\) — capstone scale.</p>
+
+  <div class="box worked">
+    <div class="tag">Worked example — coordinate exchange, step by step</div>
+    <p>Optimal-design generators use <strong>exchange algorithms</strong>: point exchange (Fedorov, 1972) or coordinate exchange (Meyer &amp; Nachtsheim, 1995). JMP's Custom Design uses the latter.</p>
+    <ol>
+      <li>Start from a random \(n\)-run design in \(R\).</li>
+      <li>Visit run \(i\), factor \(j\). Try each candidate level in place of \(x_{ij}\); keep the one that most improves the criterion. (A cheap rank-one determinant update makes each trial nearly free.)</li>
+      <li>Sweep all runs × all factors. Repeat until a full sweep makes no improvement — you are at a <strong>local</strong> optimum.</li>
+      <li>Restart from a fresh random design. Keep the best found. Report its D-efficiency.</li>
+    </ol>
+    <p><strong>Two consequences you must be able to state:</strong></p>
+    <ul>
+      <li>Greedy + restarts ⇒ <em>near</em>-optimal, not certified global. <strong>Two runs of the software can return different designs of equal efficiency.</strong> That is expected behavior, not a bug.</li>
+      <li>The search takes seconds of computer time. Running the experiment takes days. Spend the seconds: generate several, compare their efficiencies and prediction-variance plots, then commit.</li>
+    </ul>
+  </div>
+
+  <h3>The workflow</h3>
+  <ol>
+    <li>List the factors and ranges, plus any constraints (\(X_1<X_2\), disallowed combinations).</li>
+    <li><strong>Specify the model to fit</strong> — main effects only? two-way interactions? quadratics?</li>
+    <li>Choose how many runs you can afford.</li>
+    <li>Pick the criterion: <strong>D</strong> for screening, <strong>I</strong> for prediction/optimization.</li>
+    <li>Generate; check efficiency and the prediction-variance plot <em>before</em> committing.</li>
+  </ol>
+
+  <h3>Spiral 3 of 3: the bias–variance hedge</h3>
+  <p>At a point \(x_0\), decompose the expected squared error of the metamodel prediction:</p>
+  $$E\big[(\hat f(x_0)-\eta(x_0))^2\big]=\underbrace{\big(E[\hat f(x_0)]-\eta(x_0)\big)^2}_{\text{Bias}^2}+\underbrace{\operatorname{Var}\big(\hat f(x_0)\big)}_{\text{Variance}}$$
+  <table class="cmp">
+    <tr><th>Variance</th><th>Bias</th></tr>
+    <tr><td>\(=\sigma^2 f(x_0)'(X'X)^{-1}f(x_0)=\sigma^2 d(x_0)\)<br>Driven by simulation noise <em>and the design</em>.<br>Shrunk by orthogonal/optimal designs and by replication.</td>
+        <td>From <strong>model misspecification</strong>: a too-simple metamodel cannot match the true \(\eta\) — missed curvature, aliased interactions.<br>Adding terms ↓ bias but ↑ variance.</td></tr>
+  </table>
+  <p><strong>The design is a bias–variance hedge:</strong></p>
+  <ul>
+    <li><strong>Trust the model</strong> ⇒ minimize variance. Use optimal or orthogonal designs. They are efficient <em>because</em> they concentrate runs where the assumed model needs them.</li>
+    <li><strong>Distrust the model</strong> ⇒ hedge the bias. Use space-filling designs that sample the whole region and assume no fixed form.</li>
+  </ul>
+
+  <div class="box deep">
+    <div class="tag">Deep dive — from one point to the whole region</div>
+    <p>The decomposition above measured error at a single \(x_0\): \(\text{MSE}(x_0)=\text{Bias}^2(x_0)+\sigma^2 d(x_0)\). But you want good predictions <em>across \(R\)</em>. Aggregate \(d(x)\) over the region and the optimality criteria fall out exactly:</p>
+    $$\underbrace{\frac{1}{|R|}\int_R d(x)\,dx=\operatorname{tr}\big((X'X)^{-1}M_R\big)}_{\text{average variance}\ \Rightarrow\ \textbf{I-optimal}}\qquad \underbrace{\max_{x\in R}d(x)}_{\text{worst-case}\ \Rightarrow\ \textbf{G-optimal}}$$
+    <p>Add the bias term and you get the integrated MSE:</p>
+    $$\text{IMSE}=\int_R\big[\text{Bias}^2(x)+\sigma^2 d(x)\big]dx.$$
+    <p><strong>The unifying statement:</strong> the optimality criteria are region-wide summaries of the single-point error. I and G shrink the <em>variance</em> term everywhere; space-filling designs hedge the <em>bias</em> term when the model form is uncertain. They are not competitors — they attack different halves of the same MSE.</p>
+  </div>
+
+  <h3>Two more tools you'll meet</h3>
+  <p><strong>2nd Order NOLH</strong> (MacCalman). Minimizes correlations among <em>all</em> first- and second-order regression terms — main effects, two-way interactions, and quadratics. Centering already reduced correlations between \(X_1\) and \(X_1X_2\); this goes further. Cost: many more DPs than a first-order NOLH. Benefit: enough DPs to fit a full second-order model with far more flexibility than a CCD (many more than 3 levels per factor). The generator lets you choose which correlations to minimize: M, MI, MQ, or MQI (the full 2nd Order NOLH).</p>
+  <p><strong>Definitive Screening Designs</strong> (JMP: <em>DOE ▸ Definitive Screening</em>). Screening with three levels per continuous factor, so quadratic effects are estimable. Main effects are <em>not</em> confounded with other main effects, two-way interactions, or quadratic effects — but some two-way interactions are confounded with each other. Analyze with the <em>Fit Definitive Screening</em> platform, which exploits the structure; ordinary regression throws away that advantage.</p>
+
+  <div class="box watchout">
+    <div class="tag">Watch out</div>
+    <ul>
+      <li><strong>"Optimal" is always relative to (model, region, budget, criterion).</strong> There is no context-free optimal design. If someone says "we used the optimal design," ask: optimal for what model?</li>
+      <li><strong>D-optimal ≠ good for prediction.</strong> D pushes runs to the boundary. Great for estimating slopes; poor for interpolating the interior. Use I.</li>
+      <li><strong>Nondeterminism is expected.</strong> Rerunning Custom Design gives a different-looking design. Compare efficiencies, not row orders.</li>
+      <li><strong>E is stated two ways.</strong> "Maximize the smallest eigenvalue of \(X'X\)" \(\equiv\) "minimize the largest eigenvalue of \((X'X)^{-1}\)." Same criterion; know both phrasings.</li>
+      <li><strong>Don't use ordinary regression on a DSD.</strong> Use the dedicated platform.</li>
+      <li><strong>Optimal designs are brittle to model error; space-filling designs are not.</strong> If you knew the response surface, you wouldn't be simulating it.</li>
+    </ul>
+  </div>
+
+  <div class="box matters">
+    <div class="tag">Why it matters for simulation</div>
+    <p>Reach for an <strong>optimal design</strong> when you have (a) a trusted model form, (b) real constraints on the region, or (c) a hard run budget that doesn't match any catalogued design. Optimal designers are the only tool that handles \(X_1<X_2\) or "these two factor levels are physically impossible together."</p>
+    <p>Reach for a <strong>space-filling design</strong> when the response surface is unknown — which, in an agent-based combat model with emergent behavior, it always is. Szechtman's own key point: <em>computer-generated optimal designs depend critically on assumptions; space-filling designs, being flexible, are better suited to identifying important effects when the response surface is unknown.</em></p>
+  </div>
+
+  <h4>Self-check</h4>
+  <details class="chk"><summary>Your sponsor wants to <em>predict</em> mission duration anywhere in the factor region. D or I?</summary>
+    <div class="ans"><strong>I.</strong> The goal is prediction, so minimize average prediction variance over the region. D would push runs to the corners and leave the interior poorly estimated — exactly where the sponsor wants to predict.</div></details>
+  <details class="chk"><summary>You generate the same design twice in JMP and get different run matrices. Is something broken?</summary>
+    <div class="ans">No. Coordinate exchange is a greedy local search with random restarts. Different starting designs converge to different local optima, often with essentially equal D-efficiency. Compare the reported efficiency and the prediction-variance profile, not the literal rows.</div></details>
+  <details class="chk"><summary>For a \(2^3\) design, what are the eigenvalues of \((X'X)^{-1}\), and what does that say about D vs. A vs. E?</summary>
+    <div class="ans">\(X'X=8I\) so \((X'X)^{-1}=\tfrac18 I\): all eight eigenvalues equal \(1/8\). The confidence ellipsoid is a sphere. Geometric mean, arithmetic mean, and max are all \(1/8\) — D, A, and E agree and all are optimized. The orthogonal factorial <em>is</em> the optimal design for that model.</div></details>
+  <details class="chk"><summary>Explain in one sentence why adding quadratic terms to your metamodel can make predictions worse.</summary>
+    <div class="ans">Adding terms reduces bias but increases variance (more parameters estimated from the same \(n\)); if the true curvature is small relative to \(\sigma^2\), the added variance dominates and MSE rises.</div></details>
+  <details class="chk"><summary>What is D-efficiency and why is it raised to the \(1/p\)?</summary>
+    <div class="ans">\(\text{D-eff}=\big(|X'X|/|X'X|_{\max}\big)^{1/p}\). The determinant is a product over \(p\) dimensions, so it scales like a \(p\)-th power; the \(1/p\) root converts it to a per-parameter scale so designs with different numbers of terms are comparable.</div></details>
+</section>
+<!-- ============ MODULE 8 ============ -->
+<section id="m8">
+  <div class="mod-head"><div class="mod-n">08</div><h2 class="mod">A Worked Example: Choosing a Design</h2></div>
+  <div class="slides">Deck slides 106–116 · Board companion §8 (capstone)</div>
+
+  <div class="obj">
+    <h4>By the end you can</h4>
+    <ul>
+      <li>Carry a realistic six-factor scenario through the FF / CCD / NOLH options.</li>
+      <li>Count the design points for each and defend a recommendation.</li>
+    </ul>
+  </div>
+
+  <h3>The scenario</h3>
+  <table class="dt">
+    <thead><tr><th>#</th><th>Factor</th><th>Range / Levels</th><th>Type</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td class="l">Speed</td><td class="l">20 – 30 mph</td><td class="l">continuous</td></tr>
+      <tr><td>2</td><td class="l">Num Sensors</td><td class="l">10 – 20</td><td class="l">discrete</td></tr>
+      <tr><td>3</td><td class="l">P(detection)</td><td class="l">0.5 – 0.9</td><td class="l">continuous</td></tr>
+      <tr><td>4</td><td class="l">P(hit)</td><td class="l">0.1 – 0.8</td><td class="l">continuous</td></tr>
+      <tr><td>5</td><td class="l">P(kill | hit)</td><td class="l">0.7 – 0.95</td><td class="l">continuous</td></tr>
+      <tr><td>6</td><td class="l">Mission</td><td class="l">{Attack, Patrol, Defend}</td><td class="l"><strong>categorical</strong></td></tr>
+    </tbody>
+  </table>
+  <p>One categorical factor with 3 levels is what makes this hard. Everything below is a way of coping with it.</p>
+
+  <h3>Option 1 — Full factorial</h3>
+  <p>First decide levels per factor and ask whether the count is reasonable:</p>
+  <table class="dt">
+    <thead><tr><th>Factor</th><th>#Levels</th><th>Values</th></tr></thead>
+    <tbody>
+      <tr><td class="l">Speed</td><td>3</td><td class="l">20, 25, 30</td></tr>
+      <tr><td class="l">Num Sensors</td><td>6</td><td class="l">10, 12, 14, 16, 18, 20</td></tr>
+      <tr><td class="l">P(detection)</td><td>9</td><td class="l">0.5, 0.55, …, 0.9</td></tr>
+      <tr><td class="l">P(hit)</td><td>15</td><td class="l">0.1, 0.15, …, 0.8</td></tr>
+      <tr><td class="l">P(kill|hit)</td><td>6</td><td class="l">0.7, 0.75, …, 0.95</td></tr>
+      <tr><td class="l">Mission</td><td>3</td><td class="l">Attack, Patrol, Defend</td></tr>
+    </tbody>
+  </table>
+  $$3\cdot 6\cdot 9\cdot 15\cdot 6\cdot 3=43{,}740\ \text{DPs}$$
+  <p>Force every factor to 3 levels and you still need \(3^6=729\) DPs. <strong>Rejected on cost.</strong></p>
+
+  <h3>Option 2 — Res III or IV fractional factorial</h3>
+  <ul>
+    <li>Two levels only per factor — which makes no sense for Mission (there is no "low" mission).</li>
+    <li>Workaround: build the design over the other five factors, then cross with Mission.</li>
+    <li>But we want main effects <em>and</em> two-way interactions estimated independently. Res III and IV cannot do that.</li>
+  </ul>
+  <p><strong>Eliminate this option.</strong></p>
+
+  <h3>Option 3 — Res V fractional factorial, crossed with Mission</h3>
+  <p>A Res V FF for 5 factors is \(2^{5-1}\) with \(E=ABCD\) (defining relation \(I=ABCDE\), shortest word length 5 ✓): <strong>16 DPs</strong>.</p>
+  $$3\times 16 = 48\ \text{DPs}$$
+  <p>Crossing means: for each DP of Design 1 (Mission), run every DP of Design 2 (the 16-run FF). Still only 2 levels per continuous factor — <strong>no curvature detectable.</strong></p>
+
+  <h3>Option 4 — Res V CCD, crossed with Mission</h3>
+  <p>Take the 16-run Res V core, add \(2\cdot 5=10\) star points and 1 center point:</p>
+  $$16+10+1=27\ \text{DPs},\qquad 3\times 27 = 81\ \text{DPs}$$
+  <p>Now 5 levels per continuous factor and a full second-order model is estimable. But 81 runs, and \(\alpha>1\) would drive P(kill|hit) above 0.95 — you'd want face-centered.</p>
+
+  <h3>Option 5 — NOLH</h3>
+  <p>Mission has only 3 levels, so instead of the smallest base for 6 factors (17 DPs) use the next-larger base, <strong>33 DPs</strong>. Add a stack:</p>
+  $$N = 33 + (2-1)(33-1) = 33 + 32 = 65\ \text{DPs}$$
+  <p>(the \(-1\) removes the duplicated center point). Mission is coded 1, 2, or 3.</p>
+
+  <div class="box worked">
+    <div class="tag">Worked example — is 65 DPs enough?</div>
+    <p><strong>Question 1: are 33 levels enough sampling for the numeric factors?</strong> P(hit) spans 0.7 units; 33 levels ⇒ steps of ~0.021. Reasonable.</p>
+    <p><strong>Question 2: are 65 DPs enough to fit the metamodel?</strong> Count the terms in a full second-order model:</p>
+    <table class="dt">
+      <thead><tr><th>Term type</th><th>Count</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td class="l">Main effects</td><td>6</td><td class="l">one per factor</td></tr>
+        <tr><td class="l">Two-way interactions</td><td>15</td><td class="l">\(\binom62=15\)</td></tr>
+        <tr><td class="l">Quadratics</td><td><strong>5</strong></td><td class="l">not 6 — Mission is categorical, it has no \(x^2\)</td></tr>
+        <tr><td class="l">Intercept</td><td>1</td><td class="l"></td></tr>
+        <tr><td class="l"><strong>Total</strong></td><td><strong>27</strong></td><td class="l">\(6+15+5+1\)</td></tr>
+      </tbody>
+    </table>
+    <p>65 rows &gt; 27 columns. <strong>Good to go</strong>, with 38 d.o.f. to spare. In principle you could fit up to 64 terms (one fewer than the DP count) — about 35 more, enough for three-way interactions or cubics.</p>
+    <p><strong>The catch.</strong> Including the 3-level factor as a rounded NOLH column raises the maximum absolute pairwise correlation above the 0.05 guarantee. Check it. If it's unacceptable, cross or switch to a NOAB.</p>
+  </div>
+
+  <h3>Option 6 and beyond</h3>
+  <ul>
+    <li>Cross Mission with the 33- or 65-DP NOLH for the other 5 factors: \(3\times 33=99\) or \(3\times 65=195\) DPs.</li>
+    <li>Use a <strong>NOAB</strong> — much more efficient than crossing and explicitly designed for non-continuous factors. The catalogued <strong>128-DP NOAB</strong> is a good choice: 5 continuous columns and one three-level column.</li>
+    <li>Generate your own: a NOAB more efficient than 128 DPs, or a NOAB that embeds a 2nd Order NOLH over the continuous factors.</li>
+  </ul>
+
+  <h3>The scoreboard</h3>
+  <div class="scroll">
+  <table class="cmp">
+    <tr><th>Option</th><th>DPs</th><th>Levels / continuous factor</th><th>Model it supports</th><th>Verdict</th></tr>
+    <tr><td>Full factorial (mixed levels)</td><td>43,740</td><td>3–15</td><td>anything</td><td>infeasible</td></tr>
+    <tr><td>Full factorial (3 levels each)</td><td>729</td><td>3</td><td>full 2nd order</td><td>expensive</td></tr>
+    <tr><td>Res III/IV FF × Mission</td><td>≤48</td><td>2</td><td>mains only, confounded</td><td><span style="color:var(--red)">eliminated</span></td></tr>
+    <tr><td>Res V FF × Mission</td><td>48</td><td>2</td><td>mains + 2-way, linear only</td><td>no curvature</td></tr>
+    <tr><td>Res V CCD × Mission</td><td>81</td><td>5</td><td>full 2nd order</td><td>solid, α constrained</td></tr>
+    <tr><td>65-DP NOLH (Mission coded)</td><td>65</td><td>33</td><td>2nd order + slack</td><td>check \(\max|\rho|\)</td></tr>
+    <tr><td>Mission × 65-DP NOLH</td><td>195</td><td>33</td><td>2nd order, clean</td><td>expensive crossing</td></tr>
+    <tr><td><strong>128-DP NOAB</strong></td><td><strong>128</strong></td><td>many</td><td>2nd order (with 2nd-order NOLH block)</td><td><span style="color:var(--green)">recommended</span></td></tr>
+  </table>
+  </div>
+
+  <div class="box matters">
+    <div class="tag">Why it matters — how to defend a choice</div>
+    <p>Szechtman's own answer: a NOAB, or a custom design, <em>depending on computational budget</em>. Note the structure of the reasoning, because that structure is what the exam and your thesis committee want:</p>
+    <ol>
+      <li><strong>What must be estimable?</strong> (Mains + two-way + curvature ⇒ rules out Res III/IV and any two-level design.)</li>
+      <li><strong>What factor types are present?</strong> (One categorical ⇒ rules out the plain NOLH unless you accept correlation degradation, and taxes anything you cross.)</li>
+      <li><strong>What's the budget?</strong> (Rules out 729 and 43,740.)</li>
+      <li><strong>What's the residual risk?</strong> (Rounding \(\Rightarrow\) check \(\max|\rho|\) and categorical balance. Face-centered \(\alpha\) if a CCD.)</li>
+    </ol>
+    <p>And Szechtman's closing point, which is the sentence to write on the exam: <em>there is an "art" as well as a science to DOE — but <strong>any</strong> of these options is better than <strong>no</strong> design (ad-hoc testing).</em></p>
+  </div>
+
+  <h4>Self-check</h4>
+  <details class="chk"><summary>Why is the quadratic count 5 and not 6?</summary>
+    <div class="ans">Mission is categorical. \(x^2\) for a category code is meaningless — squaring "Patrol = 2" produces 4, which is not "Defend." Categorical factors enter as dummies and contribute no pure-quadratic term.</div></details>
+  <details class="chk"><summary>Mission becomes 5 missions instead of 3. Recompute the crossed Res V CCD, and say what happens to the NOAB.</summary>
+    <div class="ans">Crossed CCD: \(5\times 27=135\) DPs — the crossing tax scales linearly in the number of categorical levels. The 128-DP NOAB is <em>unchanged</em>: it absorbs a 5-level column directly, subject to the imbalance bound (\(\lambda=128/5=25.6\); with \(\alpha=0.2\), each mission appears 21–30 times). This is the entire argument for the NOAB.</div></details>
+  <details class="chk"><summary>Verify that \(2^{5-1}\) with \(E=ABCD\) really is Resolution V.</summary>
+    <div class="ans">\(E=ABCD \Rightarrow I=ABCDE\). One generator, so \(2^1=2\) words: \(\{I, ABCDE\}\). The shortest non-identity word has length 5 ⇒ Res V. Check an alias: \(A = A\cdot ABCDE = BCDE\) — a main aliased with a four-way, and \(AB = CDE\) — a two-way with a three-way. Both consistent with \(5=1+4\) and \(5=2+3\).</div></details>
+  <details class="chk"><summary>If you use a rotatable CCD here, what breaks?</summary>
+    <div class="ans">\(\alpha=n_f^{1/4}=16^{1/4}=2\). P(kill|hit) is coded on \([0.7,0.95]\) with center 0.825 and half-range 0.125, so \(x=+2\) means \(0.825+2(0.125)=1.075\) — a probability above 1. Use a <strong>face-centered</strong> CCD (\(\alpha=1\)), which stays in the cube at the cost of 3 levels instead of 5.</div></details>
+</section>
+
+<!-- ============ MODULE 9 ============ -->
+<section id="m9">
+  <div class="mod-head"><div class="mod-n">09</div><h2 class="mod">The Overall Design &amp; Analysis Process</h2></div>
+  <div class="slides">Deck slides 117–118 · Data Farming ch. 1</div>
+
+  <div class="obj">
+    <h4>By the end you can</h4>
+    <ul>
+      <li>Place design choice inside the full loop: question → design → runs → metamodel → validation → decision.</li>
+      <li>Know which module to revisit for each stage.</li>
+    </ul>
+  </div>
+
+  <h3>Six stages</h3>
+  <div class="scroll">
+  <table class="cmp">
+    <tr><th>Stage</th><th>What happens</th><th>What can go wrong</th><th>Revisit</th></tr>
+    <tr><td><strong>Describe</strong></td><td>Identify the goal, the responses, and the factors.</td><td>The response is smuggled in as a factor; too many factors are fixed at "the default."</td><td>Module 1</td></tr>
+    <tr><td><strong>Specify</strong></td><td>Identify effects you must estimate, for an assumed model.</td><td>Assuming a first-order model when the physics is saturating.</td><td>Modules 2, 4</td></tr>
+    <tr><td><strong>Design</strong></td><td>Generate a design and evaluate it for suitability.</td><td>Checking nothing — no correlation matrix, no efficiency, no prediction-variance plot.</td><td>Modules 3, 5, 6, 7</td></tr>
+    <tr><td><strong>Collect</strong></td><td>Run the trials; measure the response for each.</td><td>Seeds not controlled; failed runs silently dropped, destroying balance.</td><td>Module 1</td></tr>
+    <tr><td><strong>Fit</strong></td><td>Determine the model that best fits the data.</td><td>Fitting more terms than the design can support; ignoring residual structure.</td><td>Modules 2, 7</td></tr>
+    <tr><td><strong>Predict</strong></td><td>Optimize settings, or predict performance.</td><td>Extrapolating outside the design region; reporting a point estimate with no interval.</td><td>Module 7</td></tr>
+  </table>
+  </div>
+
+  <div class="box intuition">
+    <div class="tag">Intuition — the loop, not the line</div>
+    <p>Drawn as arrows it looks linear. It isn't. Fitting reveals the model was wrong (lack of fit), which sends you back to <em>Specify</em> and <em>Design</em> — that's RSM's steepest-descent march, and it's why the CCD's star block is bolted on <em>after</em> the factorial block detects curvature.</p>
+    <p>The single decision that propagates furthest is <strong>Specify</strong>. Commit to a first-order model and you'll happily generate a beautiful D-optimal two-level design that is structurally incapable of noticing the knee in your attrition curve. Nothing downstream will save you.</p>
+    <p>Which is exactly why the deck's parting note reads: <em>space-filling designs don't require us to make assumptions.</em> They buy you the right to be wrong at the Specify stage.</p>
+  </div>
+
+  <div class="box matters">
+    <div class="tag">Why it matters — data farming, the metaphor</div>
+    <p>Sanchez and Lucas's framing: you are not "running a simulation," you are <strong>cultivating a landscape</strong>. Sow the seeds (design points) across the terrain, harvest efficiently (parallel cores, clusters, clouds), control pests (bad factor ranges, uncontrolled seeds), and maximize yield (information per run).</p>
+    <p>The last stage, <strong>Predict</strong>, is where the analyst earns the commission: assess variability and risk, choose among alternatives, and find <em>robust</em> settings — configurations that perform well across the uncontrollable factors, not just at their nominal values. A point prediction from a metamodel is not an answer to a commander's question. A prediction with an interval, and a statement about which factors drive the variance, is.</p>
+  </div>
+
+  <div class="box watchout">
+    <div class="tag">Watch out</div>
+    <ul>
+      <li><strong>Never extrapolate.</strong> The metamodel is fit over \(R\). \(\hat f\) outside \(R\) is a polynomial doing whatever polynomials do.</li>
+      <li><strong>Dropping failed runs breaks the design.</strong> Orthogonality and balance are properties of the <em>realized</em> run matrix. Rerun the failures; don't delete the rows.</li>
+      <li><strong>Reproducibility is a simulation superpower.</strong> Fixed seeds let you re-run any DP exactly and apply common random numbers across configurations, cutting the variance of a <em>difference</em>. Physical experimenters would kill for this. Use it.</li>
+    </ul>
+  </div>
+
+  <h4>Self-check</h4>
+  <details class="chk"><summary>Your lack-of-fit test is significant. Which stage do you return to, and what is your cheapest next move?</summary>
+    <div class="ans">Return to <em>Specify</em> (the model form is wrong) and thence to <em>Design</em>. Cheapest move: add the star block to your existing factorial, completing a CCD. You keep every run you already paid for and gain the quadratic terms.</div></details>
+  <details class="chk"><summary>Why does the deck note "space-filling designs don't require us to make assumptions" specifically at the Design stage?</summary>
+    <div class="ans">Because the Design stage is where the assumed model enters. Optimal designs consume \(f(\cdot)\) as an input; classical designs implicitly assume a polynomial order via the number of levels. A space-filling design consumes only the region and the budget, so a modeling error at <em>Specify</em> doesn't corrupt the runs you collected.</div></details>
+</section>
+<!-- ============ TOOL 1 ============ -->
+<section id="t1">
+  <div class="mod-head"><div class="mod-n">T1</div><h2 class="mod">Sign Matrix &amp; Effect Calculator</h2></div>
+  <div class="slides">Drives Modules 2 and 4 · type 8 responses, read every effect</div>
+  <p>Enter the response for each design point of a \(2^3\) full factorial in standard order. The tool builds all seven contrast columns, computes each effect as \(\bar y_+-\bar y_-\), halves them into coefficients, and checks orthogonality by dot product.</p>
+
+  <div class="tool">
+    <h3>Responses</h3>
+    <div class="ymat" id="ymat"></div>
+    <div class="ctrls" style="margin-top:1rem">
+      <button id="calcEff">Compute effects</button>
+      <button class="ghost" id="loadEx">Load worked example</button>
+      <button class="ghost" id="clearY">Clear</button>
+    </div>
+    <div class="out" id="effOut">Enter eight responses, then press Compute effects.</div>
+  </div>
+
+  <div class="tool">
+    <h3>Coded ↔ natural converter</h3>
+    <div class="ctrls">
+      <div class="fld"><label for="lo">Low (−1)</label><input type="number" id="lo" value="20" step="any"></div>
+      <div class="fld"><label for="hi">High (+1)</label><input type="number" id="hi" value="40" step="any"></div>
+      <div class="fld"><label for="nat">Natural value</label><input type="number" id="nat" value="35" step="any"></div>
+      <div class="fld"><label for="cod">Coded value</label><input type="number" id="cod" value="-0.25" step="any"></div>
+      <button id="conv">Convert both ways</button>
+    </div>
+    <div class="out" id="convOut">Enter a range and press Convert.</div>
+  </div>
+</section>
+
+<!-- ============ TOOL 2 ============ -->
+<section id="t2">
+  <div class="mod-head"><div class="mod-n">T2</div><h2 class="mod">Alias Explorer</h2></div>
+  <div class="slides">Drives Module 3 · generators → defining relation → resolution → alias chains</div>
+  <p>Give the base factors and the generators. The tool forms each word \(X\cdot W=I\), closes the group under multiplication, reports the defining relation, computes the resolution as the shortest word length, and prints the alias chain of every main effect and two-way interaction.</p>
+
+  <div class="tool">
+    <div class="ctrls">
+      <div class="fld" style="flex:1;min-width:16rem">
+        <label for="gens">Generators (comma separated, e.g. <code>D=AB, E=AC</code>)</label>
+        <input type="text" id="gens" value="D=AB, E=AC, F=BC, G=ABC" style="width:100%">
+      </div>
+      <div class="fld"><label for="base">Base factors</label><input type="number" id="base" value="3" min="2" max="7"></div>
+      <button id="alias">Explore</button>
+    </div>
+    <div class="ctrls" style="margin-top:-.4rem">
+      <button class="ghost" data-preset="3|C=AB">2³⁻¹ Res III</button>
+      <button class="ghost" data-preset="3|D=ABC">2⁴⁻¹ Res IV</button>
+      <button class="ghost" data-preset="4|E=ABCD">2⁵⁻¹ Res V</button>
+      <button class="ghost" data-preset="3|D=AB, E=ABC">2⁵⁻² Res III</button>
+      <button class="ghost" data-preset="3|D=AB, E=AC, F=BC, G=ABC">2⁷⁻⁴ saturated</button>
+    </div>
+    <div class="out" id="aliasOut">Press Explore.</div>
+  </div>
+</section>
+
+<!-- ============ TOOL 3 ============ -->
+<section id="t3">
+  <div class="mod-head"><div class="mod-n">T3</div><h2 class="mod">Design Sizer</h2></div>
+  <div class="slides">Drives Modules 2–8 · every run-count formula in one place</div>
+
+  <div class="tool">
+    <h3>Gridded and fractional</h3>
+    <div class="ctrls">
+      <div class="fld"><label for="ffk">Factors k</label><input type="number" id="ffk" value="6" min="1" max="120"></div>
+      <div class="fld"><label for="ffm">Levels m</label><input type="number" id="ffm" value="2" min="2" max="15"></div>
+      <div class="fld"><label for="budget">Run budget</label><input type="number" id="budget" value="1000" min="1"></div>
+      <button id="sizeFF">Size it</button>
+    </div>
+    <div class="out" id="ffOut">Press Size it.</div>
+  </div>
+
+  <div class="tool">
+    <h3>Central composite design</h3>
+    <div class="ctrls">
+      <div class="fld"><label for="ccdk">Factors k</label><input type="number" id="ccdk" value="5" min="2" max="12"></div>
+      <div class="fld"><label for="ccdcore">Factorial core</label>
+        <select id="ccdcore"><option value="full">Full 2^k</option><option value="resv" selected>Res V fraction</option></select></div>
+      <div class="fld"><label for="ccdnc">Center points</label><input type="number" id="ccdnc" value="1" min="0" max="20"></div>
+      <div class="fld"><label for="ccdcross">Cross with (levels)</label><input type="number" id="ccdcross" value="3" min="1" max="20"></div>
+      <button id="sizeCCD">Size it</button>
+    </div>
+    <div class="out" id="ccdOut">Press Size it.</div>
+  </div>
+
+  <div class="tool">
+    <h3>NOLH: rotate and stack</h3>
+    <div class="ctrls">
+      <div class="fld"><label for="nolhn">Base DPs n</label>
+        <select id="nolhn"><option>17</option><option selected>33</option><option>65</option><option>129</option><option>257</option><option>513</option></select></div>
+      <div class="fld"><label for="nolht">Stacks t</label><input type="number" id="nolht" value="2" min="1" max="10"></div>
+      <div class="fld"><label for="nolhk">Factors k</label><input type="number" id="nolhk" value="6" min="1" max="100"></div>
+      <div class="fld"><label for="nolhcat">Categorical levels (0 = none)</label><input type="number" id="nolhcat" value="0" min="0" max="10"></div>
+      <button id="sizeNOLH">Size it</button>
+    </div>
+    <div class="out" id="nolhOut">Press Size it.</div>
+  </div>
+
+  <div class="tool">
+    <h3>NOAB imbalance bound</h3>
+    <div class="ctrls">
+      <div class="fld"><label for="nb_n">DPs n</label><input type="number" id="nb_n" value="50" min="1"></div>
+      <div class="fld"><label for="nb_phi">Levels φ<sub>c</sub></label><input type="number" id="nb_phi" value="5" min="2"></div>
+      <div class="fld"><label for="nb_a">Imbalance α</label><input type="number" id="nb_a" value="0.2" step="0.01" min="0" max="1"></div>
+      <button id="sizeNB">Compute window</button>
+    </div>
+    <div class="out" id="nbOut">Press Compute window.</div>
+  </div>
+</section>
+
+<!-- ============ HW MAP ============ -->
+<section id="hw">
+  <div class="mod-head"><div class="mod-n">HW</div><h2 class="mod">Homework 1 — Skill Map</h2></div>
+  <div class="slides">Foundations and full factorial designs · 100 points, five problems</div>
+
+  <p>HW1 is graded work, so this suite doesn't hand you its answers. What it does instead: every problem below points at the module that teaches the method, plus the <strong>worked twin</strong> — the same procedure carried out on different numbers, start to finish. Do the twin, then do the problem.</p>
+
+  <div class="scroll">
+  <table class="cmp">
+    <tr><th>Problem</th><th>Skill under test</th><th>Study</th><th>Worked twin</th></tr>
+    <tr><td><strong>1 (a–d)</strong><br>OFAT vs. factorial</td>
+        <td>Recognizing that OFAT samples a cross, not a grid; naming the missing corner; naming <em>interaction</em>; arguing 3 runs cannot estimate 4 parameters</td>
+        <td>Module 1</td>
+        <td>"Why 3 runs can never see an interaction" — the rank argument on the \(3\times4\) model matrix</td></tr>
+    <tr><td><strong>2 (a–d)</strong><br>Full factorial size</td>
+        <td>\(m^k\) arithmetic; solving \(2^k\le\) budget for the largest \(k\)</td>
+        <td>Module 1, Tool T3</td>
+        <td>Module 1 self-check #3 (\(2^6,3^6,3^7\) vs. a 1,000-run budget); T3 solves the budget question directly</td></tr>
+    <tr><td><strong>3 (a–b)</strong><br>Coded units</td>
+        <td>\(x=\dfrac{v-\text{center}}{\text{half-range}}\), both directions</td>
+        <td>Module 2</td>
+        <td>"Coding both directions" — sensors 10→20, natural 17 and coded −0.6. T1's converter checks your arithmetic.</td></tr>
+    <tr><td><strong>3 (c–d)</strong><br>AB and ABC columns</td>
+        <td>Interaction columns are <em>elementwise products</em> of main-effect columns</td>
+        <td>Module 2</td>
+        <td>The model-matrix table in Module 2 (built live, in the sign convention of the deck). Note: HW1's DP order differs from standard Yates order — build the columns from <em>its</em> A, B, C signs, row by row.</td></tr>
+    <tr><td><strong>4 (a–d)</strong><br>Estimating effects</td>
+        <td>Effect \(=\bar y_+-\bar y_-\), averaging over that column's signs</td>
+        <td>Module 2, Tool T1</td>
+        <td>"Effects, coefficients, prediction" — all four effects computed longhand on \(y=\{49,53,39,51,53,57,43,55\}\)</td></tr>
+    <tr><td><strong>5 (a–b)</strong><br>Metamodel &amp; prediction</td>
+        <td>\(\hat\beta_0=\bar y\); every other \(\hat\beta=\tfrac12\times\)effect; then plug in \((x_A,x_B,x_C)\)</td>
+        <td>Module 2</td>
+        <td>Same worked example: \(\hat y=50+4x_A-3x_B+2x_C+2x_Ax_B\), evaluated at \((0.5,1,-1)\)</td></tr>
+    <tr><td><strong>5 (c)</strong><br>Dot product of A and AB</td>
+        <td>Orthogonality: the dot product is 0, so the effects are estimated without interference and at minimum variance</td>
+        <td>Module 2</td>
+        <td>"Why the dot product being zero is the whole ballgame" — \(X'X=8I\Rightarrow\operatorname{Var}(\hat\beta)=\tfrac{\sigma^2}{8}I\), all off-diagonals zero. Also self-check #4.</td></tr>
+    <tr><td><strong>5 (d)</strong><br>Simulation vs. physical experiments</td>
+        <td>Two differences, and how one changes design choice</td>
+        <td>Module 1</td>
+        <td>The comparison table in "Why it matters for simulation," Module 1. Strongest answer names a difference (many factors / unknown, non-smooth surface / cheap reproducible runs) and then draws the design consequence (space-filling over classical screening; replication and CRN are available levers).</td></tr>
+  </table>
+  </div>
+
+  <div class="box watchout">
+    <div class="tag">Traps specific to this assignment</div>
+    <ul>
+      <li><strong>Row order.</strong> HW1's Problem 3 table starts at <code>+ + +</code> and descends; the deck's standard order starts at <code>− − −</code>. Effects come out the same, but the sign <em>columns</em> you write in the blanks differ row by row. Build them from the table you were given.</li>
+      <li><strong>Effect vs. coefficient.</strong> Problem 4 asks for effects. Problem 5 asks for coefficients. They differ by a factor of 2. Problem 5's own preamble tells you why — read it before answering 5(a).</li>
+      <li><strong>"Only the final answer is graded."</strong> So make the final answer unambiguous: a plain number, no units, and for 5(b), one decimal.</li>
+      <li><strong>Problem 1(d) wants the counting argument</strong>, not "because the fourth corner is missing." Three runs, four unknown parameters, \(X'X\) singular. One or two sentences.</li>
+      <li><strong>Problem 2(d)</strong> is \(2^k\le 1000\). Note \(2^{10}=1024>1000\).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ CHEAT SHEET ============ -->
+<section id="cheat">
+  <div class="mod-head"><div class="mod-n">RC</div><h2 class="mod">One-Page Cheat Sheet</h2></div>
+  <div class="slides">Everything that fits on an index card</div>
+
+  <h4>Counting</h4>
+  <ul>
+    <li>Full factorial: \(m^k\) DPs. Two-level: \(2^k\).</li>
+    <li>Fractional: \(2^{k-p}\) DPs; fraction \(=2^{-p}\); each effect has \(2^p-1\) aliases; \(2^p\) words in the defining relation.</li>
+    <li>CCD: \(N=n_f+2k+n_c\). Rotatable \(\alpha=n_f^{1/4}\); spherical \(\alpha=\sqrt k\); face-centered \(\alpha=1\).</li>
+    <li>Crossed: \(n_d=(\text{DPs}_1)\times(\text{DPs}_2)\). Total runs \(=n_d\cdot n_r\).</li>
+    <li>NOLH stacking: \(N=n+(t-1)(n-1)\). Levels stay at \(n\).</li>
+    <li>Terms in a full second-order model, \(k\) factors: \(1+k+\binom k2+k\) (drop the quadratic for any categorical factor).</li>
+    <li>NOAB imbalance: \(\lambda_c=n/\phi_c\); allowed count \(\in[(1-\alpha)\lambda_c,\ (1+\alpha)\lambda_c]\).</li>
+  </ul>
+
+  <h4>Coding</h4>
+  $$x=\frac{v-\frac{\ell+h}{2}}{\frac{h-\ell}{2}},\qquad v=\frac{\ell+h}{2}+x\cdot\frac{h-\ell}{2}$$
+
+  <h4>Estimation</h4>
+  <ul>
+    <li>Effect \(=\bar y_+-\bar y_-\) over that column's signs. \(\hat\beta_j=\tfrac12\times\text{effect}_j\). \(\hat\beta_0=\bar y\) (coded units).</li>
+    <li>\(\hat\beta=(X'X)^{-1}X'Y\); \(\operatorname{Var}(\hat\beta)=\sigma^2(X'X)^{-1}\); orthogonal ⇒ \(X'X\) diagonal ⇒ \(=nI\) in \(\pm1\) coding.</li>
+    <li>Replication: \(m\) runs at a point cut its noise variance to \(\sigma^2/m\).</li>
+    <li>Projection: \(\hat Y=HY\), \(H=X(X'X)^{-1}X'\); \(X'e=0\); \(\|Y\|^2=\|\hat Y\|^2+\|e\|^2\).</li>
+  </ul>
+
+  <h4>Aliasing</h4>
+  <ul>
+    <li>\(A^2=I\). Generator \(C=AB\Rightarrow I=ABC\). Multiply through to read aliases: \(A=BC\).</li>
+    <li>Resolution = length of the shortest word. Res \(R\): an \(a\)-factor effect aliases a \(b\)-factor effect only if \(a+b\ge R\).</li>
+    <li>III: \(1{+}2\). IV: \(1{+}3\), \(2{+}2\). V: \(1{+}4\), \(2{+}3\).</li>
+    <li>\(\hat A=A+BC\): the estimate is the <em>sum</em>. Same math as omitted-variable bias.</li>
+    <li>Fold-over (flip all signs, rerun) promotes III → IV.</li>
+  </ul>
+
+  <h4>Res V run counts</h4>
+  <p style="font-family:var(--f-mono);font-size:.83rem;color:var(--text-dim);max-width:none">
+  k=1→2 · 2→4 · 3→8 · 4–5→16 · 6→32 · 7–8→64 · 9–11→128 · 12–17→256 · 18–21→512 · 22–29→1024 · 30–38→2048 · 39–52→4096 · 53–69→8192 · 70–92→16384 · 93–120→32768
+  </p>
+
+  <h4>Curvature</h4>
+  <ul>
+    <li>Degree-\(p\) polynomial needs \(p+1\) distinct levels. Two levels ⇒ \(x^2\) column \(=\) intercept column ⇒ \(\det(X'X)=0\).</li>
+    <li>Second-order model: \(y=\beta_0+\sum\beta_ix_i+\sum\beta_{ii}x_i^2+\sum_{i<j}\beta_{ij}x_ix_j+\varepsilon\).</li>
+  </ul>
+
+  <h4>Optimality</h4>
+  <ul>
+    <li>Coefficients: <strong>D</strong> max \(\det(X'X)\) · <strong>A</strong> min \(\operatorname{tr}(X'X)^{-1}\) · <strong>E</strong> max smallest eigenvalue of \(X'X\).</li>
+    <li>Predictions: <strong>I</strong> min average \(d(x)\) · <strong>G</strong> min \(\max_x d(x)\), where \(d(x)=f(x)'(X'X)^{-1}f(x)\).</li>
+    <li>D for screening. I for prediction. Optimal ⇒ trust the model. Space-filling ⇒ hedge the bias.</li>
+    <li>MSE\((x_0)=\text{Bias}^2(x_0)+\sigma^2 d(x_0)\). Integrate over \(R\) ⇒ I (average) and G (max).</li>
+    <li>Coordinate exchange is greedy with restarts: near-optimal, nondeterministic.</li>
+  </ul>
+
+  <h4>Design selection, in one line each</h4>
+  <table class="cmp">
+    <tr><th>Design</th><th>Pro</th><th>Con</th></tr>
+    <tr><td>Full factorial</td><td>Maximum information, trivially understood</td><td>Curse of dimensionality</td></tr>
+    <tr><td>Frac. factorial III/IV</td><td>Very efficient; screens many factors</td><td>Mains/two-ways confounded; 2 levels ⇒ linear only</td></tr>
+    <tr><td>Frac. factorial V</td><td>Mains and two-ways unconfounded</td><td>More DPs; 2 levels ⇒ linear only</td></tr>
+    <tr><td>CCD</td><td>3–5 levels, full second order, cheaper than \(3^k\)</td><td>Quadratic at most</td></tr>
+    <tr><td>NOLH</td><td>Efficient, space-filling, model-flexible, stackable</td><td>Rounding hurts orthogonality; can't fit all 2nd-order terms</td></tr>
+    <tr><td>2nd Order NOLH</td><td>Fits a full second-order model, space-filling</td><td>Many more DPs</td></tr>
+    <tr><td>NOAB</td><td>Handles categorical + discrete + continuous directly</td><td>Confounding less well defined</td></tr>
+    <tr><td>Optimal (D/I)</td><td>Handles constraints, fixed budgets, custom models</td><td>Brittle to model misspecification</td></tr>
+    <tr><td>DSD</td><td>3 levels, mains clear of everything</td><td>Two-ways confounded with each other</td></tr>
+  </table>
+
+  <p class="note">Sources: R. Szechtman, <em>Randomness in Modeling and Design of Experiments</em>, OA4333 (118 slides, 5 Jul 2026); S. M. Sanchez &amp; T. W. Lucas, <em>Data Farming</em>. Companion structure follows the Module 1 template: Intuition / Worked Example / Watch Out / Why It Matters. Nothing here substitutes for the deck — it explains it.</p>
+</section>
+</main>
+</div>
+<script>
+(function(){
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const sgn = v => v > 0 ? '+' : '−';
+  const cls = v => v > 0 ? 'p' : 'm';
+
+  /* ---------- the 2^3 design in standard (Yates) order ---------- */
+  const A = [-1, 1,-1, 1,-1, 1,-1, 1];
+  const B = [-1,-1, 1, 1,-1,-1, 1, 1];
+  const C = [-1,-1,-1,-1, 1, 1, 1, 1];
+  const mul = (u,v) => u.map((x,i) => x*v[i]);
+  const COL = {
+    I: A.map(()=>1), A, B, C,
+    AB: mul(A,B), AC: mul(A,C), BC: mul(B,C), ABC: mul(mul(A,B),C)
+  };
+  const dot = (u,v) => u.reduce((s,x,i)=>s+x*v[i],0);
+
+  /* ---------- hero lattice ---------- */
+  const hb = $('#heroBody');
+  if (hb) {
+    for (let i=0;i<8;i++){
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="dp">${i+1}</td>` +
+        ['A','B','C','AB','ABC'].map(k=>`<td class="${cls(COL[k][i])}">${sgn(COL[k][i])}</td>`).join('');
+      hb.appendChild(tr);
+    }
+  }
+
+  /* ---------- module 2 model matrix ---------- */
+  const mb = $('#mmBody');
+  if (mb) {
+    const keys = ['I','A','B','C','AB','AC','BC','ABC'];
+    for (let i=0;i<8;i++){
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${i+1}</td>` +
+        keys.map(k=>`<td class="${cls(COL[k][i])}">${sgn(COL[k][i])}</td>`).join('');
+      mb.appendChild(tr);
+    }
+  }
+
+  /* ---------- nav: scroll spy + filter ---------- */
+  const links = $$('nav a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  if ('IntersectionObserver' in window && secs.length){
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting){
+          links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#'+e.target.id));
+        }
+      });
+    }, {rootMargin:'-10% 0px -75% 0px', threshold:0});
+    secs.forEach(s => io.observe(s));
+  }
+  const filt = $('#filter');
+  if (filt) filt.addEventListener('input', () => {
+    const q = filt.value.trim().toLowerCase();
+    links.forEach(l => l.classList.toggle('hide', q && !l.textContent.toLowerCase().includes(q)));
+  });
+
+  /* ================= TOOL 1: effects ================= */
+  const ymat = $('#ymat');
+  if (ymat){
+    for (let i=0;i<8;i++){
+      const d = document.createElement('div');
+      d.className = 'cell';
+      d.innerHTML = `<span>DP${i+1} &nbsp;${sgn(A[i])}${sgn(B[i])}${sgn(C[i])}</span>` +
+                    `<input type="number" step="any" id="y${i}" aria-label="response for design point ${i+1}">`;
+      ymat.appendChild(d);
+    }
+  }
+  const readY = () => {
+    const y = [];
+    for (let i=0;i<8;i++){
+      const v = parseFloat(($('#y'+i)||{}).value);
+      if (!isFinite(v)) return null;
+      y.push(v);
+    }
+    return y;
+  };
+  const fmt = x => (Math.abs(x) < 1e-10 ? 0 : x).toFixed(4).replace(/\.?0+$/,'') || '0';
+
+  const calc = () => {
+    const out = $('#effOut');
+    const y = readY();
+    if (!y){ out.innerHTML = '<span class="r">Fill in all eight responses first.</span>'; return; }
+    const gm = y.reduce((a,b)=>a+b,0)/8;
+    const terms = ['A','B','C','AB','AC','BC','ABC'];
+    let s = `grand mean  ȳ = <b>${fmt(gm)}</b>   →  β̂₀ = ${fmt(gm)}\n\n`;
+    s += `term    ȳ₊       ȳ₋       effect     coefficient\n`;
+    s += `────────────────────────────────────────────────\n`;
+    const beta = {};
+    terms.forEach(t => {
+      const col = COL[t];
+      const hi = y.filter((_,i)=>col[i]>0), lo = y.filter((_,i)=>col[i]<0);
+      const mh = hi.reduce((a,b)=>a+b,0)/hi.length, ml = lo.reduce((a,b)=>a+b,0)/lo.length;
+      const eff = mh - ml;
+      beta[t] = eff/2;
+      const pad = x => String(x).padEnd(9);
+      s += `${t.padEnd(7)} ${pad(fmt(mh))}${pad(fmt(ml))}${pad(fmt(eff))}  ${fmt(eff/2)}\n`;
+    });
+    s += `\nfitted metamodel (coded units)\n  ŷ = ${fmt(gm)}`;
+    terms.forEach(t => {
+      const b = beta[t];
+      if (Math.abs(b) < 1e-10) return;
+      const v = t.split('').map(c=>'x'+c).join('');
+      s += ` ${b<0?'−':'+'} ${fmt(Math.abs(b))}${v}`;
+    });
+    const zero = dot(COL.A, COL.AB);
+    s += `\n\northogonality check   A · AB = <span class="${zero===0?'g':'r'}">${zero}</span>`;
+    s += `\n                      X'X = 8I  ⇒  Var(β̂) = σ²/8 · I`;
+    s += `\n\n<span class="c">8 rows, 8 terms — saturated. No d.o.f. for error.</span>`;
+    out.innerHTML = s;
+  };
+  if ($('#calcEff')) $('#calcEff').addEventListener('click', calc);
+  if ($('#loadEx')) $('#loadEx').addEventListener('click', () => {
+    [49,53,39,51,53,57,43,55].forEach((v,i)=>{ $('#y'+i).value = v; });
+    calc();
+  });
+  if ($('#clearY')) $('#clearY').addEventListener('click', () => {
+    for (let i=0;i<8;i++) $('#y'+i).value = '';
+    $('#effOut').textContent = 'Enter eight responses, then press Compute effects.';
+  });
+
+  /* ---------- coded/natural converter ---------- */
+  if ($('#conv')) $('#conv').addEventListener('click', () => {
+    const lo = parseFloat($('#lo').value), hi = parseFloat($('#hi').value);
+    const nat = parseFloat($('#nat').value), cod = parseFloat($('#cod').value);
+    const out = $('#convOut');
+    if (!isFinite(lo)||!isFinite(hi)||hi===lo){ out.innerHTML='<span class="r">Give a valid low and high.</span>'; return; }
+    const ctr = (lo+hi)/2, half = (hi-lo)/2;
+    let s = `center = ${fmt(ctr)}    half-range = ${fmt(half)}\n\n`;
+    if (isFinite(nat)) s += `natural ${fmt(nat)}  →  coded   x = (${fmt(nat)} − ${fmt(ctr)}) / ${fmt(half)} = <b>${fmt((nat-ctr)/half)}</b>\n`;
+    if (isFinite(cod)) s += `coded   ${fmt(cod)}  →  natural v = ${fmt(ctr)} + ${fmt(cod)}·${fmt(half)} = <b>${fmt(ctr+cod*half)}</b>\n`;
+    s += `\nchecks:  ${fmt(lo)} → −1    ${fmt(ctr)} → 0    ${fmt(hi)} → +1`;
+    out.innerHTML = s;
+  });
+
+  /* ================= TOOL 2: alias explorer ================= */
+  const LET = 'ABCDEFGHIJK'.replace('I','').split('');   // reserve I for identity
+  const word = str => new Set(str.toUpperCase().replace(/[^A-Z]/g,'').split(''));
+  const symdiff = (a,b) => { const s = new Set(a); b.forEach(x => s.has(x) ? s.delete(x) : s.add(x)); return s; };
+  const show = s => s.size ? Array.from(s).sort().join('') : 'I';
+
+  const explore = () => {
+    const out = $('#aliasOut');
+    const nb = parseInt($('#base').value,10);
+    const raw = $('#gens').value.split(',').map(t=>t.trim()).filter(Boolean);
+    if (!raw.length){ out.innerHTML='<span class="r">Give at least one generator.</span>'; return; }
+
+    const baseFactors = LET.slice(0,nb);
+    const gens = [];
+    for (const g of raw){
+      const m = g.match(/^\s*([A-Za-z])\s*=\s*([A-Za-z]+)\s*$/);
+      if (!m){ out.innerHTML = `<span class="r">Can't parse "${g}". Use the form D=AB.</span>`; return; }
+      gens.push({ nf: m[1].toUpperCase(), rhs: m[2].toUpperCase() });
+    }
+    const p = gens.length, k = nb + p;
+
+    // words: new factor letter appended to its rhs
+    const genWords = gens.map(g => word(g.rhs + g.nf));
+    // close the group
+    let words = [new Set()];
+    genWords.forEach(w => { words = words.concat(words.map(x => symdiff(x,w))); });
+    const nonEmpty = words.filter(w => w.size);
+    const res = Math.min(...nonEmpty.map(w => w.size));
+    const roman = ['0','I','II','III','IV','V','VI','VII','VIII','IX','X'][res] || String(res);
+
+    const allFactors = baseFactors.concat(gens.map(g=>g.nf));
+    let s = `design: 2^(${k}−${p}) = <b>${Math.pow(2,k-p)}</b> design points   (fraction 1/${Math.pow(2,p)} of 2^${k} = ${Math.pow(2,k)})\n`;
+    s += `factors: ${allFactors.join(', ')}\n\n`;
+    s += `defining relation\n  I = ${nonEmpty.map(show).sort((a,b)=>a.length-b.length||a.localeCompare(b)).join(' = ')}\n`;
+    s += `  (${words.length} words including I; each effect has ${words.length-1} aliases)\n\n`;
+    s += `resolution = shortest word length = ${res}  ⇒  <b>Res ${roman}</b>\n`;
+    const note = {3:'main effects aliased with two-way interactions (3 = 1+2)',
+                  4:'mains clear of two-ways; two-ways aliased with each other (4 = 1+3, 2+2)',
+                  5:'mains and all two-ways estimable free of one another (5 = 1+4, 2+3)'};
+    if (note[res]) s += `  <span class="c">${note[res]}</span>\n`;
+    if (res <= 3) s += `  <span class="r">screening only — fold over to reach Res IV</span>\n`;
+
+    const chain = eff => nonEmpty.map(w => show(symdiff(eff,w))).sort((a,b)=>a.length-b.length||a.localeCompare(b));
+    const brief = ch => ch.length > 7 ? ch.slice(0,7).join(' = ') + `  <span class="c">… +${ch.length-7} more</span>` : ch.join(' = ');
+    s += `\nalias chains — main effects\n`;
+    allFactors.forEach(f => { s += `  ${f.padEnd(3)} = ${brief(chain(new Set([f])))}\n`; });
+
+    s += `\nalias chains — two-way interactions\n`;
+    const seen = new Set();
+    for (let i=0;i<allFactors.length;i++) for (let j=i+1;j<allFactors.length;j++){
+      const e = new Set([allFactors[i],allFactors[j]]);
+      const key = show(e);
+      if (seen.has(key)) continue;
+      const ch = chain(e);
+      ch.forEach(x => seen.add(x));
+      s += `  ${key.padEnd(3)} = ${brief(ch)}\n`;
+    }
+    if (Math.pow(2,k-p) === k+1) s += `\n<span class="c">saturated: ${k} factors in ${Math.pow(2,k-p)} runs, nothing left to add.</span>`;
+    out.innerHTML = s;
+  };
+  if ($('#alias')) $('#alias').addEventListener('click', explore);
+  $$('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    const [nb, g] = b.dataset.preset.split('|');
+    $('#base').value = nb; $('#gens').value = g; explore();
+  }));
+
+  /* ================= TOOL 3: sizers ================= */
+  // Res V run-count table from the deck
+  const RESV = [[1,2],[2,4],[3,8],[5,16],[6,32],[8,64],[11,128],[17,256],[21,512],[29,1024],
+                [38,2048],[52,4096],[69,8192],[92,16384],[120,32768]];
+  const resV = k => { for (const [kmax,n] of RESV) if (k <= kmax) return n; return null; };
+
+  if ($('#sizeFF')) $('#sizeFF').addEventListener('click', () => {
+    const k = +$('#ffk').value, m = +$('#ffm').value, bud = +$('#budget').value;
+    const N = Math.pow(m,k);
+    let s = `full factorial   m^k = ${m}^${k} = <b>${N.toLocaleString()}</b> design points\n`;
+    s += `  ${N <= bud ? '<span class="g">fits the '+bud.toLocaleString()+'-run budget</span>' : '<span class="r">exceeds the '+bud.toLocaleString()+'-run budget</span>'}\n`;
+    let kmax = 0; while (Math.pow(m,kmax+1) <= bud) kmax++;
+    s += `  largest k with ${m}^k ≤ ${bud.toLocaleString()}:  k = <b>${kmax}</b>   (${m}^${kmax} = ${Math.pow(m,kmax).toLocaleString()}, ${m}^${kmax+1} = ${Math.pow(m,kmax+1).toLocaleString()})\n`;
+    if (m === 2){
+      const rv = resV(k);
+      s += `\nterms in a saturated 2^k:  2^${k} = ${N.toLocaleString()}  (1 + k + C(k,2) + …)\n`;
+      s += `Res V fractional factorial for k = ${k}:  <b>${rv ? rv.toLocaleString()+' DPs' : 'beyond the table'}</b>`;
+      if (rv) s += `   — saves ${(100*(1-rv/N)).toFixed(1)}% of the runs`;
+      const p = rv ? Math.log2(N/rv) : null;
+      if (p) s += `\n  that is a 2^(${k}−${p}) design, i.e. a 1/${Math.pow(2,p)} fraction`;
+    }
+    $('#ffOut').innerHTML = s;
+  });
+
+  if ($('#sizeCCD')) $('#sizeCCD').addEventListener('click', () => {
+    const k = +$('#ccdk').value, nc = +$('#ccdnc').value, cross = +$('#ccdcross').value;
+    const core = $('#ccdcore').value;
+    const nf = core === 'full' ? Math.pow(2,k) : (resV(k) || Math.pow(2,k));
+    const star = 2*k, N = nf + star + nc;
+    const aRot = Math.pow(nf, 0.25), aSph = Math.sqrt(k);
+    const terms = 1 + k + k*(k-1)/2 + k;
+    let s = `factorial core   n_f = ${nf}   ${core==='full'?'(full 2^'+k+')':'(Res V fraction)'}\n`;
+    s += `star points      2k  = ${star}\n`;
+    s += `center points    n_c = ${nc}\n`;
+    s += `─────────────────────────────\n`;
+    s += `N = n_f + 2k + n_c = <b>${N}</b> design points\n`;
+    if (cross > 1) s += `crossed with a ${cross}-level factor:  ${cross} × ${N} = <b>${cross*N}</b> DPs\n`;
+    s += `\nstar distance α\n`;
+    s += `  rotatable      α = n_f^(1/4) = ${aRot.toFixed(4)}   (5 levels/factor)\n`;
+    s += `  spherical      α = √k        = ${aSph.toFixed(4)}   (5 levels/factor)\n`;
+    s += `  face-centered  α = 1                    (3 levels/factor, stays in the cube)\n`;
+    if (aRot > 1) s += `  <span class="c">rotatable α > 1 leaves the original ranges — check bounded factors (probabilities, counts)</span>\n`;
+    s += `\nfull 2nd-order model has 1 + ${k} + ${k*(k-1)/2} + ${k} = <b>${terms}</b> terms\n`;
+    const dof = N - terms;
+    s += dof >= 0 ? `  ${N} rows − ${terms} terms = <span class="g">${dof} d.o.f. left over</span>\n` : `  <span class="r">${terms} terms > ${N} rows — not estimable</span>\n`;
+    s += `\ncompare a 3^${k} grid: ${Math.pow(3,k).toLocaleString()} DPs`;
+    $('#ccdOut').innerHTML = s;
+  });
+
+  if ($('#sizeNOLH')) $('#sizeNOLH').addEventListener('click', () => {
+    const n = +$('#nolhn').value, t = +$('#nolht').value, k = +$('#nolhk').value, cat = +$('#nolhcat').value;
+    const N = n + (t-1)*(n-1);
+    let s = `N = n + (t−1)(n−1) = ${n} + (${t}−1)(${n-1}) = <b>${N}</b> design points\n`;
+    s += `levels per factor = base size = <b>${n}</b>   <span class="c">(stacking adds DPs, never levels)</span>\n`;
+    if (t > 1) s += `  the −1 removes the ${t-1} duplicated center point${t>2?'s':''}\n`;
+    const nq = cat > 0 ? k-1 : k;
+    const terms = 1 + k + k*(k-1)/2 + nq;
+    s += `\nfull 2nd-order model, ${k} factors${cat>0?` (one categorical, so ${nq} quadratics)`:''}:\n`;
+    s += `  1 + ${k} + ${k*(k-1)/2} + ${nq} = <b>${terms}</b> terms\n`;
+    s += terms < N ? `  ${N} rows > ${terms} terms — <span class="g">estimable, ${N-terms} d.o.f. spare</span>\n`
+                   : `  <span class="r">${terms} terms ≥ ${N} rows — not estimable, go to a larger base or add a stack</span>\n`;
+    s += `  ceiling: at most ${N-1} terms could be fit from ${N} DPs\n`;
+    if (cat > 0) s += `\n<span class="c">a ${cat}-level categorical rounded into a NOLH column pushes max|ρ| past the 0.05 guarantee — check the realized correlation matrix, or use a NOAB (Module 6)</span>\n`;
+    s += `\nalternatives at this base:\n`;
+    s += `  cross with the categorical:  ${cat>1?cat:3} × ${N} = ${(cat>1?cat:3)*N} DPs\n`;
+    s += `  next base up:               ${2*n-1} DPs, ${2*n-1} levels/factor\n`;
+    s += `\ngenerator:  generate_design.rb -d nolh -k ${k} -l ${n} -s ${t} > design.csv`;
+    $('#nolhOut').innerHTML = s;
+  });
+
+  if ($('#sizeNB')) $('#sizeNB').addEventListener('click', () => {
+    const n = +$('#nb_n').value, phi = +$('#nb_phi').value, a = +$('#nb_a').value;
+    const lam = n/phi, lo = (1-a)*lam, hi = (1+a)*lam;
+    const iLo = Math.ceil(lo), iHi = Math.floor(hi);
+    let s = `ideal count per level   λ_c = n / φ_c = ${n} / ${phi} = <b>${fmt(lam)}</b>\n\n`;
+    s += `allowed window\n`;
+    s += `  (1 − α)λ_c = ${fmt(1-a)} × ${fmt(lam)} = ${fmt(lo)}\n`;
+    s += `  (1 + α)λ_c = ${fmt(1+a)} × ${fmt(lam)} = ${fmt(hi)}\n\n`;
+    s += iLo <= iHi
+      ? `each level must appear between <b>${iLo}</b> and <b>${iHi}</b> times\n`
+      : `<span class="r">no integer count satisfies the bound — α is too tight for n = ${n}, φ = ${phi}</span>\n`;
+    s += `\ntotal check: ${phi} × ${fmt(lam)} = ${fmt(phi*lam)} = n ✓`;
+    if (n % phi !== 0) s += `\n<span class="c">n is not divisible by φ_c, so perfect balance is impossible — the bound is what matters</span>`;
+    $('#nbOut').innerHTML = s;
+  });
+})();
+</script>
+</body>
+</html>
