@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OA4333 — 3 Practice Exams (Weeks 1–6)</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <h1>Three Practice Exams — Comprehensive, Weeks 1–6</h1>
+    <p>100 points each · 90 minutes · full worked solutions behind every toggle</p>
+    <nav class="top">
+      <a href="index.html">Plan</a>
+      <a href="guide.html">Full Guide</a>
+      <a href="cheatsheet.html">Cheat Sheet</a>
+      <a href="quizzes.html">5 Practice Quizzes</a>
+      <a href="exams.html" class="here">3 Practice Exams</a>
+      <a href="hw3.html">HW3 Workbook</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+<div class="box">
+<p style="margin-top:0"><b>Structure of each exam.</b> Part I — 15 concept items, 1 pt each (self-grading). Part II — 5 computational problems, 9 pts each. Part III — 4 analysis-and-interpretation problems, 10 pts each. Total 100.</p>
+<p><b>Instructions, following the HW1/HW2 convention:</b> give numeric answers as plain numbers without units; keep conceptual answers to one to three sentences.</p>
+<p style="margin-bottom:0"><b>Difficulty ramp.</b> Exam 1 leans toward design; Exam 2 leans toward analysis and metamodeling; Exam 3 is deliberately integrative — a design choice feeds an analysis consequence — and is the hardest of the three. <b>Write your answers before opening any solution.</b></p>
+</div>
+
+<!-- ==================== EXAM 1 ==================== -->
+<h1 id="e1">Practice Exam 1</h1>
+<p class="muted">Design-weighted. 90 minutes.</p>
+
+<h2>Part I — Concepts (15 points)</h2>
+<div id="host_ex1"></div>
+
+<h2>Part II — Computation (45 points)</h2>
+
+<h3>Problem 1 · Fractional factorial structure (9 pts)</h3>
+<p>A regular two-level fractional factorial is written 2<sup>11−4</sup>.</p>
+<ol type="a">
+<li>(2) How many factors, how many levels per factor, and how many design points?</li>
+<li>(2) What fraction of the corresponding full factorial does it use?</li>
+<li>(2) How many design points are omitted relative to the full factorial?</li>
+<li>(3) Its defining relation has shortest word length 5. State the resolution, and state precisely which effects can be estimated without confounding among themselves.</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a)</b> 11 factors, 2 levels each, 2<sup>11−4</sup> = 2<sup>7</sup> = <b>128</b> design points.</p>
+<p><b>(b)</b> 2<sup>−4</sup> = <b>1/16</b>. Check: 2<sup>11</sup> = 2048 and 2048 × 1/16 = 128. ✓</p>
+<p><b>(c)</b> 2048 − 128 = <b>1920</b> omitted.</p>
+<p><b>(d)</b> Shortest word length 5 ⇒ <b>Resolution V</b>. All 11 main effects and all C(11,2) = 55 two-way interactions are estimable with no confounding <i>among themselves</i>. Resolution V means 5 = 1+4 and 5 = 2+3, so mains are aliased only with four-way interactions and two-ways only with three-ways — both assumed negligible under effect sparsity.</p>
+<p class="muted">Common error: reporting 2<sup>7</sup> = 128 as the number of <i>factors</i>, or reading the fraction as 1/4. The exponent −p defines the fraction, and 2<sup>k−p</sup> evaluates to the DP count.</p>
+</details>
+
+<h3>Problem 2 · Face-centered CCD (9 pts)</h3>
+<p>A face-centered central composite design is built on a Resolution V fractional-factorial base with n<sub>f</sub> = 64 for k = 8 factors, plus one center point.</p>
+<ol type="a">
+<li>(2) How many distinct design points, N?</li>
+<li>(1) How many levels does each factor take?</li>
+<li>(3) Can this design fit a full second-order model in 8 factors? Show the count and give the error degrees of freedom.</li>
+<li>(3) Why are <i>both</i> axial and center points needed, on top of the two-level factorial portion, once the model includes pure quadratic terms?</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a)</b> N = n<sub>f</sub> + 2k + n<sub>c</sub> = 64 + 2(8) + 1 = <b>81</b>.</p>
+<p><b>(b)</b> <b>3</b> levels (−1, 0, +1) — this is the face-centered version, α = 1, star points on the cube faces, no run leaving the region.</p>
+<p><b>(c)</b> p = 1 + 8 + 8 + C(8,2) = 1 + 8 + 8 + 28 = <b>45</b> coefficients. Since 81 ≥ 45, yes: df<sub>err</sub> = 81 − 45 = <b>36</b>. Comfortable.</p>
+<p><b>(d)</b> With only the ±1 factorial points, (±1)² = 1, so every x<sub>j</sub>² column is identical to the intercept column; X′X is singular and β<sub>jj</sub> cannot be separated from β₀. The <b>axial points</b> supply the third distinct level on each axis, which makes the pure quadratics identifiable. The <b>center point</b> supplies a pure-error estimate and a curvature check. Two points fix a line; three fix a parabola.</p>
+</details>
+
+<h3>Problem 3 · Coded units, effects, and prediction (9 pts)</h3>
+<p>Sensor range varies from 10 to 30 km, coded −1 to +1. A 2² full factorial in A = sensor range and B = weapon range gives the following noise-free responses (higher is better):</p>
+<div class="scroll"><table style="min-width:0;max-width:420px"><thead><tr><th>A</th><th>B</th><th>y</th></tr></thead>
+<tbody><tr><td>−</td><td>−</td><td>30</td></tr><tr><td>+</td><td>−</td><td>42</td></tr><tr><td>−</td><td>+</td><td>34</td></tr><tr><td>+</td><td>+</td><td>58</td></tr></tbody></table></div>
+<ol type="a">
+<li>(1) Convert 27 km to coded units.</li>
+<li>(1) Convert the coded value −0.4 back to km.</li>
+<li>(3) Compute the main effect of A, the main effect of B, and the AB interaction effect.</li>
+<li>(2) Write the fitted metamodel ŷ = β̂₀ + β̂<sub>A</sub>x<sub>A</sub> + β̂<sub>B</sub>x<sub>B</sub> + β̂<sub>AB</sub>x<sub>A</sub>x<sub>B</sub>.</li>
+<li>(2) Predict ŷ at (x<sub>A</sub>, x<sub>B</sub>) = (0.5, −1), and say in one sentence whether the interaction is synergistic or antagonistic.</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a)</b> Center = 20, half-range = 10, so (27 − 20)/10 = <b>0.7</b>.</p>
+<p><b>(b)</b> 20 + (−0.4)(10) = <b>16</b> km.</p>
+<p><b>(c)</b> Effect = ȳ<sub>+</sub> − ȳ<sub>−</sub>.<br>
+A: (42+58)/2 − (30+34)/2 = 50 − 32 = <b>18</b>.<br>
+B: (34+58)/2 − (30+42)/2 = 46 − 36 = <b>10</b>.<br>
+AB column signs are (+, −, −, +), so AB: (30+58)/2 − (42+34)/2 = 44 − 38 = <b>6</b>.</p>
+<p><b>(d)</b> β̂₀ = grand mean = (30+42+34+58)/4 = 164/4 = 41. Every other coefficient is half its effect:<br>
+<b>ŷ = 41 + 9x<sub>A</sub> + 5x<sub>B</sub> + 3x<sub>A</sub>x<sub>B</sub></b></p>
+<p><b>(e)</b> ŷ = 41 + 9(0.5) + 5(−1) + 3(0.5)(−1) = 41 + 4.5 − 5 − 1.5 = <b>39.0</b>.<br>
+The interaction is <b>synergistic</b> (reinforcing): the coefficient carries the same sign as both main effects, so raising sensor range helps more when weapon range is already high — the response curves are nonparallel and diverge.</p>
+<p class="muted">The factor of one-half arises because the effect spans two coded units (−1 to +1) while the coefficient is change per coded unit.</p>
+</details>
+
+<h3>Problem 4 · Space-filling run counts (9 pts)</h3>
+<p>Use the NOLH catalogue: ≤7 factors → 17 base DPs; 8–11 → 33; 12–16 → 65; 17–22 → 129; 23–29 → 257. The base number of design points also equals the number of levels used in each quantitative factor.</p>
+<ol type="a">
+<li>(2) How many design points does the catalogue NOLH use for 13 quantitative factors, and how many levels does each factor take?</li>
+<li>(2) How many design points would a three-level full factorial use for the same 13 factors?</li>
+<li>(2) You stack three rotated copies of that NOLH, retaining the common center once. How many design points result?</li>
+<li>(3) Does the 65-point NOLH make a full quadratic in 13 factors estimable? Justify with a run count versus a coefficient count.</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a)</b> 13 falls in the 12–16 band ⇒ <b>65</b> design points, and <b>65</b> levels per factor. That is the striking part: 13 factors each sampled at 65 distinct levels, in 65 runs.</p>
+<p><b>(b)</b> 3<sup>13</sup> = <b>1,594,323</b>.</p>
+<p><b>(c)</b> N = n + (t−1)(n−1) = 65 + 2(64) = <b>193</b>.</p>
+<p><b>(d)</b> <b>No.</b> The full quadratic in 13 factors has p = 1 + 13 + 13 + C(13,2) = 1 + 13 + 13 + 78 = <b>105</b> coefficients, and you have only 65 distinct design points. 65 &lt; 105, so the model matrix cannot have full column rank and the model is not estimable. A NOLH supports <i>global exploration</i>; it carries no guarantee that every second-order coefficient can be estimated. Remedies: reduce the basis using subject-matter knowledge or a screening result, stack to get more points, or move to a larger base.</p>
+</details>
+
+<h3>Problem 5 · Sequential allocation (9 pts)</h3>
+<p>An experiment has 6 quantitative factors and one categorical Mission factor with 4 levels. The initial design crosses a 17-point NOLH with all four Mission levels, then runs 4 pilot replications at every resulting design point. The total budget is 400 simulation runs.</p>
+<ol type="a">
+<li>(2) How many distinct design points are in the crossed initial design?</li>
+<li>(2) How many simulation runs does the pilot consume?</li>
+<li>(1) How many runs remain for validation and sequential augmentation?</li>
+<li>(2) For each case write <i>replicate</i> or <i>add locations</i>: (i) large within-point variance but smooth validation residuals; (ii) small within-point variance but large regional cross-validation error.</li>
+<li>(2) When comparing Mission levels at identical quantitative settings, why can common random numbers reduce the variance of the estimated difference?</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a)</b> 17 × 4 = <b>68</b> distinct design points. Crossing multiplies DP counts.</p>
+<p><b>(b)</b> 68 × 4 = <b>272</b> runs.</p>
+<p><b>(c)</b> 400 − 272 = <b>128</b> runs remaining.</p>
+<p><b>(d)</b> (i) <b>replicate</b> — the error is dominated by Monte Carlo noise, which m<sub>i</sub> fixes, and smooth residuals say the mean model is fine. (ii) <b>add locations</b> — small noise with large regional CV error means the failure is mean-surface bias, and replication cannot repair bias caused by missing locations.</p>
+<p><b>(e)</b> Var(Ȳ<sub>i</sub> − Ȳ<sub>j</sub>) = [σ<sub>i</sub>² + σ<sub>j</sub>² − 2Cov(Y<sub>i</sub>,Y<sub>j</sub>)]/m. Running the two Mission levels with matched random streams induces <b>positive covariance</b>, so the variance of the difference falls by 2Cov/m. CRN is aimed at <b>contrasts</b>; note the cost — outputs across those design points are now correlated, so subsequent regression and validation must not assume independence, and replication identity must be preserved so the paired analysis stays possible.</p>
+</details>
+
+<h2>Part III — Analysis and interpretation (40 points)</h2>
+
+<h3>Problem 6 · The two designs, same simulation (10 pts)</h3>
+<p>You have two data sets from the same stochastic Lanchester simulation with the same four inputs (InitialRed, RedKillBlueRate, InitialBlue, BlueKillRedRate), 100 replications per design point:</p>
+<ul><li><b>Set F:</b> a 3⁴ full factorial, 81 design points.</li><li><b>Set H:</b> 9 haphazardly chosen design points.</li></ul>
+<p>You run a stepwise regression with all second-order terms on each. (a, 4 pts) State three specific ways the two analyses will behave differently and why. (b, 3 pts) On Set H you remove one important main effect from the model and the remaining coefficients change substantially. What does that tell you? (c, 3 pts) On Set F you remove a term and nothing else moves. Explain.</p>
+<details><summary>Solution</summary>
+<p><b>(a)</b> Three differences, all traceable to multicollinearity:</p>
+<ol>
+<li><b>Independent estimation.</b> Set F is orthogonal, so X′X is diagonal, coefficient estimators are uncorrelated, and each effect can be estimated independently. Set H's columns are correlated, so effects cannot be independently estimated and coefficient standard errors are inflated.</li>
+<li><b>Order of entry.</b> In Set F, stepwise entry order does not matter. In Set H it matters a great deal: if several Xs encode nearly the same information, whichever enters first absorbs most of the shared explanatory power and the others then look weak.</li>
+<li><b>Stability under term changes.</b> In Set F, adding or removing a term does not change the remaining coefficients. In Set H it does.</li>
+</ol>
+<p>Also worth saying: Set F has 81 distinct locations supporting curvature and interactions; Set H's 9 locations cannot support the full second-order model in 4 factors (p = 1+4+4+6 = 15 &gt; 9), no matter how many replications are run at them.</p>
+<p><b>(b)</b> It tells you the columns are correlated — the omitted-variable calculation E[β̃₁] = β₁ + (X₁′X₁)<sup>−1</sup>X₁′X₂β₂ has a nonzero second term, so deleting a term <b>redistributes its apparent effect</b> among the terms that remain. You cannot interpret any individual coefficient in Set H as "the effect of that factor."</p>
+<p><b>(c)</b> Orthogonality: X₁′X₂ = 0, so the bias term vanishes exactly and removing one orthogonal term leaves the other estimates unchanged. This is the payoff you bought by paying for a designed experiment.</p>
+</details>
+
+<h3>Problem 7 · A high R² that should not reassure you (10 pts)</h3>
+<p>Six design points span utilization ρ from 0.45 to 0.75, with 30 independent replications each. A straight line fit to the six design-point means gives R² = 0.953. The residual plot shows a smooth U-shape whose swing is roughly four times the two-MCSE error bars.</p>
+<p>(a, 3) What is the diagnosis? (b, 3) Would running 300 replications per point help? Explain. (c, 4) Give three concrete remedies and say what each fixes.</p>
+<details><summary>Solution</summary>
+<p><b>(a)</b> <b>Missed mean structure.</b> A run of residuals with the same sign, far larger than the Monte Carlo standard error, is evidence about the mean model — not noise. The true steady-state relationship here is m(ρ) = ρ/(1−ρ), which is convex; a straight line systematically over-predicts in the middle and under-predicts at both ends, producing exactly a U-shape. R² = 0.953 is perfectly compatible with a badly wrong functional form.</p>
+<p><b>(b)</b> <b>No.</b> Replication reduces simulation noise (Var(Ȳ<sub>i</sub>) = σ<sub>i</sub>²/m<sub>i</sub>); it does not touch approximation error. More replication would only shrink the error bars around the same wrong curve — it would <i>confirm the failure more precisely</i>.</p>
+<p><b>(c)</b> Any three of:</p>
+<ul>
+<li><b>Add factor levels</b> (or use a design with ≥3 levels per factor) — makes curvature identifiable, since two levels can only fit a line.</li>
+<li><b>Use a curved mean model</b> — add the quadratic term, or transform the response. Fixes bias directly.</li>
+<li><b>Narrow the experimental region</b> — a linear approximation is locally reasonable even when it is globally wrong; fixes bias by shrinking the range over which the approximation must hold.</li>
+<li><b>Validate at withheld design points</b> — confirms whether the revised model actually predicts, rather than just fits.</li>
+</ul>
+</details>
+
+<h3>Problem 8 · Reading a logistic fit (10 pts)</h3>
+<p>A nominal logistic model of Blue_DDG_killed (target level = 1, killed) on two factors returns coefficient estimates 3.83 for num_red_bombers and −0.29 for num_SM2_missiles. The interaction was insignificant and was removed.</p>
+<p>(a, 3) Interpret each coefficient in operational language. (b, 2) Why is there no R² in this output? (c, 2) Your teammate refits using Fit Model with Personality = Generalized Linear Model, Binomial, Logit — and gets coefficients with the opposite signs. What happened and how do you fix it? (d, 3) Why was maximum likelihood used rather than least squares?</p>
+<details><summary>Solution</summary>
+<p><b>(a)</b> For each additional Red bomber, all else held constant, the <b>odds</b> that the DDG is killed are multiplied by e<sup>3.83</sup> ≈ <b>46</b>. For each additional SM-2 missile carried, the odds are multiplied by e<sup>−0.29</sup> ≈ <b>0.75</b>, i.e. a 25% reduction in the odds per missile. Note these are odds multipliers, <i>not</i> changes in probability — the probability change depends on where you are on the curve.</p>
+<p><b>(b)</b> The response is categorical and the model is fit by maximum likelihood, not by minimizing a sum of squares, so there is no residual sum of squares to form R² from. JMP reports a <b>pseudo-R²</b> instead, plus the whole-model test, the individual effect tests, and — for classification quality — a confusion matrix and ROC curve.</p>
+<p><b>(c)</b> The GLM personality predicts the <b>first level</b> of the response by default, which is 0 — "not killed." It is modeling the opposite event, so every coefficient flips sign and the profiler direction reverses. <b>Fix:</b> select the response column, <code>Cols → Col Info → Column Properties → Value Order</code>, and reorder so 1 appears before 0. The two fits then agree exactly. The general habit: <b>check the Target Level before interpreting any sign.</b></p>
+<p><b>(d)</b> Logistic regression has <b>no closed-form solution</b> and no direct analogue of minimizing squared error. MLE chooses the βs so that the predicted probability of each observation's <i>observed</i> class is as close to 1 as possible; the likelihood is the product of the individual Bernoulli likelihoods (valid because the runs are independent). We maximize the <b>log</b>-likelihood because log is monotonically increasing — so the maximizer is unchanged — and because the log form is simpler and numerically more stable, avoiding the multiplication of many small probabilities. It is solved by iterative numerical optimization (Newton–Raphson, steepest ascent).</p>
+</details>
+
+<h3>Problem 9 · Choosing a design under constraints (10 pts)</h3>
+<p>A study has 15 continuous factors. The sponsor wants (i) all main effects and all two-way interactions estimable without confounding, and separately (ii) the ability to detect curvature in any factor. The simulation is deterministic. Budget: 400 runs.</p>
+<p>(a, 3) Give a design meeting requirement (i) alone, with its run count. (b, 4) Give a design meeting (i) and (ii) together, with its run count, and say whether it fits the budget. (c, 3) If it does not fit, state two defensible ways forward.</p>
+<details><summary>Solution</summary>
+<p><b>(a)</b> A <b>Resolution V fractional factorial</b>. From the Res V table, 15 factors need <b>256</b> design points (versus 2<sup>15</sup> = 32,768 for the full factorial). That gives all 15 main effects and all C(15,2) = 105 two-way interactions free of confounding among themselves. It fits the 400-run budget — and because the simulation is deterministic, m<sub>i</sub> = 1 and all budget goes to distinct locations.</p>
+<p><b>(b)</b> Requirement (ii) needs at least three levels per factor, which no two-level design can supply. A <b>face-centered CCD</b> on that Res V base: N = 256 + 2(15) + 1 = <b>287</b> design points. That <b>does</b> fit inside 400, and it supports the full second-order model, which has p = 1 + 15 + 15 + 105 = <b>136</b> coefficients — leaving 287 − 136 = 151 error degrees of freedom.</p>
+<p><b>(c)</b> Had it not fit, two defensible routes:</p>
+<ul>
+<li><b>Screen first, then refine.</b> Run a Resolution IV or definitive screening design to identify the active subset under effect sparsity, then spend the remaining budget on a CCD over only those factors — sequential experimentation, which is what RSM does.</li>
+<li><b>Switch to a space-filling design.</b> A catalogue NOLH for 15 factors uses 65 points at 65 levels each, which supports global exploration and flexible term types (quadratic, cubic, higher order) — but you must state explicitly that it does <i>not</i> make the 136-coefficient full quadratic estimable, and you would stack or augment sequentially where validation shows error concentrating.</li>
+</ul>
+<p class="muted">A third answer worth partial credit: reduce the basis using subject-matter knowledge — if SMEs say only 12 of the 105 two-way interactions are plausible, the design requirement drops sharply. The risk to state: if an excluded interaction is real, its effect is absorbed elsewhere and biases the estimates.</p>
+</details>
+
+<hr>
+
+<!-- ==================== EXAM 2 ==================== -->
+<h1 id="e2">Practice Exam 2</h1>
+<p class="muted">Analysis- and metamodeling-weighted. 90 minutes.</p>
+
+<h2>Part I — Concepts (15 points)</h2>
+<div id="host_ex2"></div>
+
+<h2>Part II — Computation (45 points)</h2>
+
+<h3>Problem 1 · Degrees of freedom, two ways (9 pts)</h3>
+<p>An experiment has 9 quantitative factors, 60 distinct design points, and 5 replications at every point.</p>
+<ol type="a">
+<li>(2) How many coefficients are in the full second-order model?</li>
+<li>(2) Fitting that model by OLS to the complete replication table, how many error degrees of freedom are there? Fitting it to the 60 design-point means?</li>
+<li>(2) Do the two fits give different coefficient estimates? Justify.</li>
+<li>(3) Which degrees-of-freedom count honestly reflects the information available about the mean surface, and what practical mistake does the other one invite?</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a)</b> p = 1 + 9 + 9 + C(9,2) = 1 + 9 + 9 + 36 = <b>55</b>.</p>
+<p><b>(b)</b> Complete table: N = 60 × 5 = 300 rows, so df<sub>err</sub> = 300 − 55 = <b>245</b>. Means: N = 60, so df<sub>err</sub> = 60 − 55 = <b>5</b>.</p>
+<p><b>(c)</b> <b>No — the coefficient estimates are identical.</b> The sum-of-squares identity Σ<sub>r</sub>(Y<sub>ir</sub> − f<sub>i</sub>′b)² = Σ<sub>r</sub>(Y<sub>ir</sub> − Ȳ<sub>i</sub>)² + m<sub>i</sub>(Ȳ<sub>i</sub> − f<sub>i</sub>′b)² shows OLS on all replications equals WLS on the means with weight m<sub>i</sub>. Here every m<sub>i</sub> = 5, so the weights are constant and unweighted OLS on the means gives exactly the same β̂.</p>
+<p><b>(d)</b> The <b>design-point-level</b> count (5) is the honest one for judging the mean model. Replication repeats <i>rows</i> of the model matrix: it improves precision but does not increase rank, separate aliases, or reveal curvature. Treating 245 df as independent information about the mean surface understates the standard errors and invites the mistake of declaring statistically significant terms that are practically trivial — with N = 300, a 0.2-unit change can have a tiny p-value and still not justify any decision.</p>
+</details>
+
+<h3>Problem 2 · R² versus adjusted R² (9 pts)</h3>
+<p>Both models below are fit to the same N = 40 design points. Model A has p = 6 coefficients and R² = 0.880. Model B has p = 14 and R² = 0.905. Model A's terms are a subset of Model B's.</p>
+<ol type="a">
+<li>(3) Compute adjusted R² for each. Round to three decimals.</li>
+<li>(2) Which model do you prefer on this evidence?</li>
+<li>(2) Could Model B ever have had a <i>lower</i> training R² than Model A? Explain.</li>
+<li>(2) What single piece of additional evidence would settle the choice more convincingly, and why?</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a)</b> R²<sub>adj</sub> = 1 − [(N−1)/(N−p)](1 − R²).<br>
+A: 1 − (39/34)(0.120) = 1 − (1.14706)(0.120) = 1 − 0.13765 = <b>0.862</b>.<br>
+B: 1 − (39/26)(0.095) = 1 − (1.5)(0.095) = 1 − 0.14250 = <b>0.858</b>.</p>
+<p><b>(b)</b> <b>Model A.</b> The 8 extra coefficients bought only 2.5 points of raw R², which is less than the degrees-of-freedom charge — so adjusted R² falls. Prefer the more parsimonious model.</p>
+<p><b>(c)</b> <b>No.</b> Adding terms enlarges Col(X), so training RSS cannot rise and training R² cannot fall, even if every added term is useless for prediction. That is exactly why raw R² cannot be used to compare nested models of different sizes.</p>
+<p><b>(d)</b> <b>Prediction error at withheld design points</b> — a holdout set or leave-one-design-point-out cross-validation (PRESS), holding out complete design points with all their replications. Adjusted R² is still an in-sample diagnostic with only a light degrees-of-freedom penalty; out-of-sample error tests the thing you actually care about. AICc or BIC on the two candidates would be a reasonable second answer.</p>
+</details>
+
+<h3>Problem 3 · Where to spend the next runs (9 pts)</h3>
+<p>A slope is estimated from two design points at x = 40 and x = 60, with m = 25 replications each and σ = 12 at both.</p>
+<ol type="a">
+<li>(2) Compute Var(β̂₁).</li>
+<li>(2) Recompute if you double the replications to 50 at each point.</li>
+<li>(3) Instead of extra replications, you keep m = 25 but move the two points to x = 30 and x = 70. Recompute Var(β̂₁).</li>
+<li>(2) Which option is better, what does it cost in runs, and what is the caveat?</li>
+</ol>
+<details><summary>Solution</summary>
+<p>Var(β̂₁) = (σ<sub>U</sub>²/m<sub>U</sub> + σ<sub>L</sub>²/m<sub>L</sub>) / (x<sub>U</sub> − x<sub>L</sub>)², with σ² = 144.</p>
+<p><b>(a)</b> (144/25 + 144/25)/20² = (5.76 + 5.76)/400 = 11.52/400 = <b>0.0288</b>.</p>
+<p><b>(b)</b> (144/50 + 144/50)/400 = (2.88 + 2.88)/400 = 5.76/400 = <b>0.0144</b> — exactly <b>halved</b>.</p>
+<p><b>(c)</b> (5.76 + 5.76)/40² = 11.52/1600 = <b>0.0072</b> — <b>quartered</b>, because the range enters squared.</p>
+<p><b>(d)</b> <b>Widening the range is better</b>: it quarters the variance rather than halving it, and it costs <b>zero</b> additional runs, whereas doubling replications costs 50 more runs. <b>Caveat:</b> the wider range only helps if a linear approximation remains reasonable over it. If the response bends between 30 and 70, you have traded a variance reduction for a bias increase — and with only two levels you would have no way to detect that. If curvature is a live possibility, add a third level rather than merely widening.</p>
+</details>
+
+<h3>Problem 4 · Logistic prediction (9 pts)</h3>
+<p>A logistic model with target level = "killed" is fit as logit(p) = −4.2 + 0.85·Bombers − 0.11·Missiles.</p>
+<ol type="a">
+<li>(2) By what factor does one additional bomber multiply the odds of a kill?</li>
+<li>(2) By what factor does one additional missile multiply the odds? Express it also as a percentage change.</li>
+<li>(3) Compute P(killed) at Bombers = 3, Missiles = 20. Round to three decimals.</li>
+<li>(2) A colleague reports "each bomber raises the kill probability by 0.85." Correct them in one or two sentences.</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a)</b> e<sup>0.85</sup> ≈ <b>2.34</b>.</p>
+<p><b>(b)</b> e<sup>−0.11</sup> ≈ <b>0.896</b> — roughly a <b>10.4% reduction</b> in the odds per additional missile.</p>
+<p><b>(c)</b> Linear predictor = −4.2 + 0.85(3) − 0.11(20) = −4.2 + 2.55 − 2.20 = −3.85.<br>
+p = 1/(1 + e<sup>3.85</sup>) = 1/(1 + 46.99) = 1/47.99 = <b>0.021</b>.</p>
+<p><b>(d)</b> The coefficient is on the <b>log-odds</b> scale, not the probability scale. One more bomber multiplies the <i>odds</i> by e<sup>0.85</sup> ≈ 2.34; the change in <i>probability</i> depends entirely on where you sit on the S-curve — near p ≈ 0.02 the absolute probability change is tiny, while near p ≈ 0.5 the same coefficient moves probability a great deal. That nonlinearity is the whole reason a logit link was used instead of OLS.</p>
+</details>
+
+<h3>Problem 5 · Desirability arithmetic (9 pts)</h3>
+<p>Three responses of equal importance are evaluated at two candidate factor settings. Individual desirabilities:</p>
+<div class="scroll"><table style="min-width:0;max-width:460px"><thead><tr><th>Setting</th><th>d₁</th><th>d₂</th><th>d₃</th></tr></thead>
+<tbody><tr><td>S1</td><td>0.90</td><td>0.60</td><td>0.00</td></tr><tr><td>S2</td><td>0.50</td><td>0.50</td><td>0.50</td></tr></tbody></table></div>
+<ol type="a">
+<li>(3) Compute the overall desirability at S1 and at S2.</li>
+<li>(2) Which setting does <i>Maximize Desirability</i> select, and why?</li>
+<li>(2) Recompute S1's overall desirability if d₃ were 0.05 instead of 0.00. Does the answer to (b) change?</li>
+<li>(2) State one operational reason this behavior is desirable and one reason it is dangerous.</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a)</b> Overall desirability is the geometric mean.<br>
+S1: (0.90 × 0.60 × 0.00)<sup>1/3</sup> = 0<sup>1/3</sup> = <b>0</b>.<br>
+S2: (0.50 × 0.50 × 0.50)<sup>1/3</sup> = (0.125)<sup>1/3</sup> = <b>0.50</b>.</p>
+<p><b>(b)</b> <b>S2.</b> Because overall desirability is a geometric mean, <b>any single individual desirability of 0 forces the overall value to 0</b>, regardless of how good the other responses are. S1's excellent d₁ = 0.90 buys nothing.</p>
+<p><b>(c)</b> (0.90 × 0.60 × 0.05)<sup>1/3</sup> = (0.027)<sup>1/3</sup> = <b>0.30</b>. Still below S2's 0.50, so <b>no, the choice does not change</b> — though the gap is now a matter of degree rather than an absolute veto.</p>
+<p><b>(d)</b> <b>Desirable:</b> it lets you encode a <b>hard requirement</b> — set the desirability to 0 at any unacceptable response value and no configuration violating it can ever be selected, no matter how well it performs elsewhere. <b>Dangerous:</b> a control point dragged slightly too far can zero out a whole region by accident, silently eliminating good candidates; and a near-zero (rather than zero) desirability produces a very small overall value that can make genuinely different configurations look indistinguishable. Always inspect the desirability shapes and confirm the recommended optimum with confirmation runs.</p>
+</details>
+
+<h2>Part III — Analysis and interpretation (40 points)</h2>
+
+<h3>Problem 6 · The stepwise paths disagree (10 pts)</h3>
+<p>On the same data, forward selection and backward elimination arrive at two different models with nearly identical adjusted R². (a, 3) Give the most likely cause. (b, 3) Describe a defensible procedure for choosing between them. (c, 2) Your teammate proposes settling it with the entry p-value of the last term to enter. Respond. (d, 2) Under what circumstance is backward elimination not even available?</p>
+<details><summary>Solution</summary>
+<p><b>(a)</b> <b>Correlated candidate terms.</b> When columns carry nearly the same information, the greedy paths make different early commitments — in a forward search the first of several similar columns to enter absorbs most of their shared explanatory power, while backward elimination removes whichever contributes least given all the others still present. Both paths are local and neither is guaranteed to reach the best subset.</p>
+<p><b>(b)</b> Use the stepwise paths to produce a <b>short list</b> of nearby candidate models, then compare them by <b>AICc, BIC, or design-point-level validation</b>; inspect the predicted change in the response over the <i>operational</i> factor ranges to check practical significance; enforce hierarchy and heredity so interactions carry their parents; and confirm the selected model at <b>withheld design points</b>.</p>
+<p><b>(c)</b> That is not a valid tiebreaker. A stepwise p-value is a <b>local test conditional on the current model</b>, computed on data that have already been searched many times, so it is not a clean confirmatory test — it is a rule for moving along the path. Stepwise also inflates cumulative Type I error. The entry p-value is not the final argument.</p>
+<p><b>(d)</b> When the <b>full candidate model is not estimable</b> — you cannot start a backward search from a model you cannot fit. With k = 12 factors the full second-order model has 91 coefficients; with fewer than 91 distinct design points, backward elimination is simply unavailable, while forward selection still runs.</p>
+</details>
+
+<h3>Problem 7 · Summarized or not? (10 pts)</h3>
+<p>Your StochLan data set has 81 design points × 100 replications = 8100 rows. You fit the same second-order model twice: once to all 8100 rows, once after <code>Tables → Summary</code> collapsed it to 81 rows of means.</p>
+<p>(a, 4) Predict how R², N, term standard errors, and the number of significant terms will differ. (b, 3) Your colleague says the higher R² proves the summarized model is better. Respond. (c, 3) Replication counts now vary by design point. What changes, and what is the correct fix?</p>
+<details><summary>Solution</summary>
+<p><b>(a)</b></p>
+<div class="scroll"><table><thead><tr><th></th><th>All 8100 rows</th><th>Summarized to 81 rows</th></tr></thead>
+<tbody>
+<tr><td>R²</td><td>lower</td><td>higher</td></tr>
+<tr><td>N</td><td>larger</td><td>smaller</td></tr>
+<tr><td>Term standard errors</td><td>lower</td><td>higher</td></tr>
+<tr><td>Terms declared significant</td><td>more</td><td>fewer</td></tr>
+</tbody></table></div>
+<p><b>(b)</b> The higher R² is an <b>artifact of what is being plotted</b>: averaging removes the within-point simulation noise from the response, so a larger share of the remaining variability is explainable. It is <i>not</i> evidence that the mean model improved — the fitted mean surface may be identical. The benefit of summarizing is real but different: with smaller N you are less likely to retain terms that are statistically significant yet practically trivial.</p>
+<p><b>(c)</b> With unequal m<sub>i</sub>, the two fits <b>no longer agree</b>. OLS on the complete replication table implicitly weights design point i in proportion to m<sub>i</sub>; unweighted OLS on the means gives every design point equal influence. The correct fix is <b>weighted least squares on the means</b> with weight w<sub>i</sub> = m<sub>i</sub>/σ<sub>i</sub>², since Var(Ȳ<sub>i</sub>) = σ<sub>i</sub>²/m<sub>i</sub> — substituting the within-point sample variance for σ<sub>i</sub>², with caution when m<sub>i</sub> is small. Keep the replication counts and within-point variances; assess prediction at the design-point level.</p>
+</details>
+
+<h3>Problem 8 · Which metamodel? (10 pts)</h3>
+<p>For each situation, name the metamodeling technique you would fit and give a one-sentence justification. (2.5 pts each)</p>
+<ol type="a">
+<li>The response is essentially flat, then jumps sharply at a threshold value of one factor, then is flat again at a higher level.</li>
+<li>The response is a binary indicator of whether a configuration met all constraints.</li>
+<li>You need to know which of 14 factors matter, and one factor dominates every split of the tree you already fit.</li>
+<li>Within each of three distinct operating regimes the response trends smoothly with X₁, but the regimes are separated by sharp jumps.</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a) Partition (regression) tree.</b> Regression may not fit well when there are large jumps in the response; a tree splits exactly at the threshold, whereas a polynomial has to bend through it and will show a patterned residual.</p>
+<p><b>(b) Classification tree or logistic regression.</b> The response is categorical with two levels. A classification tree has the advantage of reading out as a set of <i>rules</i> a decision-maker can act on; logistic regression has the advantage of giving interpretable odds multipliers and a smooth probability profiler. Fitting both and comparing is the course's standing advice.</p>
+<p><b>(c) Bootstrap random forest.</b> The single-tree algorithm is greedy, so a dominant predictor can crowd out a "close second" that never gets to enter. The forest restricts each tree to a bootstrap sample of the rows <i>and</i> a random subset of predictors at each split, giving every factor a fighting chance; then read the <b>Column Contributions</b> (variable importance). Expanding <b>Candidates</b> at a node, or forcing a <b>Split Specific</b>, is a lighter-weight version of the same diagnosis.</p>
+<p><b>(d) A hybrid partition-tree + regression model.</b> Fit the tree, <code>Save Columns → Save Leaf Labels</code>, then fit a regression on X₁ and the leaf label with <code>Macro → Factorial to Degree</code>. The tree identifies the regime; the interaction between X₁ and the leaf label gives a separate slope inside each one.</p>
+</details>
+
+<h3>Problem 9 · A validation scheme that leaks (10 pts)</h3>
+<p>An analyst clicks <b>Validation</b> in JMP, accepts the default, and reports "70/30 validation, validation R² = 0.97" on a table of 81 design points × 100 replications.</p>
+<p>(a, 4) Identify the flaw and explain the mechanism. (b, 3) Describe the correct scheme. (c, 3) The data set instead has only 18 distinct design points. What do you recommend, and what is its limitation?</p>
+<details><summary>Solution</summary>
+<p><b>(a)</b> The default split is <b>row-wise</b>, so roughly 70 of the 100 replications at each design point land in training and the other 30 land in validation. Every "validation" row therefore comes from a design point the model has already seen — the same row of the model matrix, just a different noise draw. This is <b>information leakage</b>: the exercise mainly tests whether the procedure can reproduce a mean it has already fit, so out-of-sample error is badly understated and the reported 0.97 is meaningless as evidence of generalization. It says nothing about prediction at new factor settings, which is what a metamodel is for.</p>
+<p><b>(b)</b> Split at the <b>design-point level</b>, keeping all replications of a point together on one side. Concretely: hold out complete design points, distributed across the region where the metamodel will actually be used, fit on the remaining locations, and compare the fitted values with the independent simulation means at the held-out points. For each holdout compute d<sub>i</sub> = Ȳ<sub>i</sub><sup>val</sup> − m̂(x<sub>i</sub>) with two-standard-error bars, where se(d<sub>i</sub>) = {V̂ar[m̂(x<sub>i</sub>)] + s<sub>i</sub>²/m<sub>i</sub>}<sup>1/2</sup>. One wide interval asks for more replication; several intervals displaced in the same direction indicate bias.</p>
+<p><b>(c)</b> With only 18 distinct design points, carving out a representative holdout would cost too much of the information. Use <b>leave-one-design-point-out cross-validation</b> — or k-fold with the folds formed from <i>design points</i>, not rows (enable k-fold under <code>File → Preferences</code> per platform). <b>Limitation:</b> cross-validation gets noisy when the number of distinct design points is small, so the estimate itself has high variance and should not be read to two decimal places. Complement it with residual structure, the operational size of the errors, and confirmation runs where the decision is close.</p>
+</details>
+
+<hr>
+
+<!-- ==================== EXAM 3 ==================== -->
+<h1 id="e3">Practice Exam 3</h1>
+<p class="muted">Integrative and hardest. Design choices are chained to analysis consequences. 90 minutes.</p>
+
+<h2>Part I — Concepts (15 points)</h2>
+<div id="host_ex3"></div>
+
+<h2>Part II — Computation (45 points)</h2>
+
+<h3>Problem 1 · Alias algebra from generators (9 pts)</h3>
+<p>A 2<sup>5−2</sup> design in factors A–E is built from the generators D = AB and E = AC.</p>
+<ol type="a">
+<li>(2) How many design points, and what fraction of the full factorial?</li>
+<li>(2) Write the complete defining relation.</li>
+<li>(2) State the resolution and justify it.</li>
+<li>(2) List all aliases of the main effect B.</li>
+<li>(1) How many aliases does <i>every</i> effect have in this design?</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a)</b> 2<sup>5−2</sup> = 2³ = <b>8</b> design points, which is 2<sup>−2</sup> = <b>1/4</b> of the 2⁵ = 32 full factorial.</p>
+<p><b>(b)</b> Each generator becomes a word: D = AB ⇔ I = ABD, and E = AC ⇔ I = ACE. With p = 2 generators the relation holds 2<sup>p</sup> = 4 words — the two generators, their product, and I itself:<br>
+(ABD)(ACE) = A²BCDE = BCDE.<br>
+<b>I = ABD = ACE = BCDE</b></p>
+<p><b>(c)</b> The resolution is the length of the <b>shortest word</b> in the defining relation. The words have lengths 3, 3, and 4, so the shortest is 3 ⇒ <b>Resolution III</b>. Concretely, 3 = 1 + 2 means at least one main effect is aliased with a two-way interaction — e.g. D = AB.</p>
+<p><b>(d)</b> Multiply the relation through by B, using B² = I:<br>
+B·ABD = AB²D = <b>AD</b><br>
+B·ACE = <b>ABCE</b><br>
+B·BCDE = B²CDE = <b>CDE</b><br>
+So <b>B = AD = ABCE = CDE</b>.</p>
+<p><b>(e)</b> 2<sup>p</sup> − 1 = 2² − 1 = <b>3</b> aliases per effect. (Consistent with (d): B has exactly three.)</p>
+</details>
+
+<h3>Problem 2 · What that design can and cannot support (9 pts)</h3>
+<p>Continuing from Problem 1. (a, 3) Can you estimate all five main effects free of two-way interactions? Can you estimate individual two-way interactions? Can you estimate any quadratic term? Answer each and justify. (b, 3) The analysis reports D as the largest effect in the study, but a subject-matter expert insists D is inert. Explain what is probably happening and how a tight confidence interval on D is consistent with it. (c, 3) Name the augmentation that resolves the ambiguity, say how many additional runs it takes, and state what the combined design becomes.</p>
+<details><summary>Solution</summary>
+<p><b>(a)</b></p>
+<ul>
+<li><b>Main effects free of two-ways: no.</b> Resolution III aliases at least one main effect with a two-way (D = AB, E = AC, and from (d) B = AD). Every main-effect estimate is really a sum such as D̂ = D + AB.</li>
+<li><b>Individual two-way interactions: no.</b> They are aliased with main effects and with each other; 8 runs yield exactly 8 estimable quantities, each a <i>chain</i>, never an isolated effect.</li>
+<li><b>Quadratic terms: no.</b> Every factor is sampled at only <b>two levels</b>, so x<sub>j</sub>² is identical to the intercept column and X′X is singular for that pair. This is a rank limitation, not a sample-size limitation — no number of runs at two levels fixes it.</li>
+</ul>
+<p><b>(b)</b> D is aliased with AB, so the estimate labelled D is really <b>D̂ = D + AB</b>. If D is truly inert but A and B interact strongly, the whole apparent effect is the AB interaction wearing D's name — exactly the course's toy example where the truth was 10 + 2A + 3B + 4AB and the analysis reported the inert factor as the largest effect in the study. <b>A tight confidence interval is entirely consistent with this</b>, because <b>aliasing is bias, not variance</b>: replication shrinks the interval around the <i>wrong</i> target. Nothing in the output warns you.</p>
+<p><b>(c)</b> Run the <b>foldover</b>: the mirror fraction with the generator signs flipped, <b>8 additional runs</b>. Averaging and differencing the two half-fractions separates the chains — ½(β̂ + β̂′) recovers the main effect and ½(β̂ − β̂′) recovers the interaction. The combined 16-run design is <b>Resolution IV</b>: main effects are now clear of two-way interactions, though two-ways remain aliased with each other. If quadratics are also needed, augment further with axial and center points to form a CCD.</p>
+</details>
+
+<h3>Problem 3 · Sizing a mixed-factor model (9 pts)</h3>
+<p>A study has 8 continuous factors and two nominal factors, each with 3 levels. The budget is 96 design points.</p>
+<ol type="a">
+<li>(2) How many columns do the main effects occupy in the encoded model matrix (excluding the intercept)?</li>
+<li>(2) How many columns do all continuous×continuous two-way interactions occupy? All categorical×continuous interactions? The categorical×categorical interaction?</li>
+<li>(2) Including the intercept and the 8 pure quadratics, how many columns is the full second-order model in total?</li>
+<li>(3) Is that model estimable within budget? State the two checks you would run before accepting any generated design.</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a)</b> A nominal factor with g levels consumes g − 1 columns, so each 3-level factor takes 2. Main effects: 8 + 2 + 2 = <b>12</b> columns.</p>
+<p><b>(b)</b> Continuous×continuous: C(8,2) = <b>28</b>. Categorical×continuous: each categorical contributes 2 columns × 8 continuous = 16, and there are two categoricals ⇒ <b>32</b>. Categorical×categorical: 2 × 2 = <b>4</b>.</p>
+<p><b>(c)</b> 1 (intercept) + 12 (mains) + 8 (quadratics) + 28 + 32 + 4 = <b>85</b> columns.</p>
+<p><b>(d)</b> 85 ≤ 96, so it is <b>estimable in principle</b> — but only 96 − 85 = <b>11</b> error degrees of freedom, which is thin, and estimability depends on the <i>actual</i> encoded matrix, not on the count. Two checks before accepting any generated design:</p>
+<ul>
+<li><b>Algebraic:</b> the <b>rank</b> of the encoded model matrix for the actual proposed model, and the <b>condition number</b> of X′X (plus encoded-column correlations or VIFs). A count of 85 ≤ 96 does not guarantee full column rank.</li>
+<li><b>Geometric/implementation:</b> <b>categorical balance</b> (level counts near λ = n/L), minimum distance and projections for the continuous factors, coverage near constraints and boundaries, and the absence of duplicate or infeasible runs.</li>
+</ul>
+<p>Design family to start from: a custom mixed-factor space-filling design or a suitable NOAB template. Note that <b>balance does not imply orthogonality</b> — report both the category counts and the encoded-column correlations. And in practice, given only 11 error df, prefer reducing the basis (drop implausible interactions on SME advice) over fitting all 85.</p>
+</details>
+
+<h3>Problem 4 · Weighted least squares by hand (9 pts)</h3>
+<p>Three design points, all at the same factor settings for a comparison of interest, with these summaries:</p>
+<div class="scroll"><table style="min-width:0;max-width:460px"><thead><tr><th>i</th><th>m<sub>i</sub></th><th>s<sub>i</sub>²</th><th>Ȳ<sub>i</sub></th></tr></thead>
+<tbody><tr><td>1</td><td>10</td><td>4</td><td>12.0</td></tr><tr><td>2</td><td>40</td><td>4</td><td>15.0</td></tr><tr><td>3</td><td>10</td><td>25</td><td>20.0</td></tr></tbody></table></div>
+<ol type="a">
+<li>(2) Compute the efficient weight for each design-point mean.</li>
+<li>(3) Compute the weighted average of the three means (i.e. the intercept-only WLS fit). Round to two decimals.</li>
+<li>(2) Compute the unweighted average of the three means.</li>
+<li>(2) Explain in one or two sentences why they differ and which you would report.</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a)</b> Since Var(Ȳ<sub>i</sub>) = σ<sub>i</sub>²/m<sub>i</sub>, the efficient weight is its reciprocal, w<sub>i</sub> = m<sub>i</sub>/s<sub>i</sub>²:<br>
+w₁ = 10/4 = <b>2.5</b>  w₂ = 40/4 = <b>10</b>  w₃ = 10/25 = <b>0.4</b></p>
+<p><b>(b)</b> Σw<sub>i</sub> = 2.5 + 10 + 0.4 = 12.9.<br>
+Σw<sub>i</sub>Ȳ<sub>i</sub> = 2.5(12.0) + 10(15.0) + 0.4(20.0) = 30 + 150 + 8 = 188.<br>
+Weighted average = 188/12.9 = <b>14.57</b>.</p>
+<p><b>(c)</b> (12.0 + 15.0 + 20.0)/3 = <b>15.67</b>.</p>
+<p><b>(d)</b> They differ because point 2 is estimated from four times the replications with the same variance, and point 3 has both few replications and six times the output variance — so point 2 carries 25× the weight of point 3. The <b>weighted</b> value (14.57) is the one to report: unweighted averaging gives the noisiest, least-replicated design point equal say, which inflates the variance of the estimate. The general rule: OLS on the complete replication table is equivalent to WLS on the means with weight m<sub>i</sub>; when σ<sub>i</sub>² also differs, the efficient weight is m<sub>i</sub>/σ<sub>i</sub>².</p>
+</details>
+
+<h3>Problem 5 · Optimality depends on the model (9 pts)</h3>
+<p>One factor, three runs allowed in [−1, 1]. Two candidate designs: A = {−1, 0, 1} and B = {−1, 1, 1}.</p>
+<ol type="a">
+<li>(4) Compute det(X′X) for each design under the linear basis f(x) = (1, x)′.</li>
+<li>(3) Compute det(X′X) for each design under the quadratic basis f(x) = (1, x, x²)′.</li>
+<li>(2) State the design implication in one or two sentences.</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a) Linear basis.</b><br>
+Design A: X′X = [[3, 0], [0, 2]] ⇒ det = 3(2) − 0 = <b>6</b>.<br>
+Design B: the x column is (−1, 1, 1), so Σx = 1 and Σx² = 3 ⇒ X′X = [[3, 1], [1, 3]] ⇒ det = 9 − 1 = <b>8</b>.<br>
+Under a linear model, B is <i>better</i> — boundary replication maximizes spread, which is what D-optimality rewards.</p>
+<p><b>(b) Quadratic basis.</b><br>
+Design A: X′X = [[3, 0, 2], [0, 2, 0], [2, 0, 2]] ⇒ det = 3(4 − 0) − 0 + 2(0 − 4) = 12 − 8 = <b>4</b>.<br>
+Design B: x² = (1, 1, 1), which is <b>identical to the intercept column</b> — B has only two distinct rows, the matrix is singular, det = <b>0</b>. The quadratic term is aliased with the intercept and is not estimable.</p>
+<p><b>(c)</b> <b>A design criterion evaluates information for a specified basis; changing the basis changes the design problem.</b> The "optimal" design under a linear model is degenerate under a quadratic one. This is why an optimal design is always conditional on the model, region, candidate set, budget, and criterion — and why, when the response form is genuinely uncertain, a space-filling design that controls geometric coverage is the safer starting point.</p>
+</details>
+
+<h2>Part III — Analysis and interpretation (40 points)</h2>
+
+<h3>Problem 6 · The full chain (10 pts)</h3>
+<p>A team screens 14 factors with a Resolution III fractional factorial in 16 runs, one replication each (deterministic simulation). Three factors come back "significant." They then fit a full second-order model in those three factors using the <i>same</i> 16 runs and report R² = 0.91.</p>
+<p>Identify every methodological error, in order, and say what should have been done instead.</p>
+<details><summary>Solution</summary>
+<ol>
+<li><b>Resolution III conclusions were taken at face value.</b> Res III aliases main effects with two-way interactions, so each "significant" factor is really an estimate of a chain such as Â = A + BC. One or more of the three could be inert factors carrying an interaction's effect — and nothing in the output warns you. <b>Instead:</b> run a foldover (16 more runs, giving Resolution IV and clean main effects) or start from a higher-resolution design if the budget allows.</li>
+<li><b>A second-order model was fit to two-level data.</b> Every factor was sampled at exactly two levels, so each x<sub>j</sub>² column is identical to the intercept column, X′X is singular, and the quadratic terms are not estimable at all. Whatever the software reported, the quadratics carry no information. <b>Instead:</b> augment with axial and center points to build a CCD, which supplies the third level per factor.</li>
+<li><b>The same 16 runs were reused for both selection and fitting.</b> The data have been searched, so the reported fit is not a confirmatory result and the p-values are not clean. <b>Instead:</b> confirm the selected model at <b>withheld design points</b> — hold out complete design points distributed across the region of interest.</li>
+<li><b>R² = 0.91 was reported as evidence.</b> With three factors and a full second-order model, p = 1 + 3 + 3 + 3 = 10 coefficients fit to 16 runs — 6 error degrees of freedom. Training R² cannot fall when terms are added, so a high value here is close to guaranteed and says nothing about prediction. <b>Instead:</b> report adjusted R² at minimum, and out-of-sample error at withheld points as the real evidence.</li>
+<li><b>Effect sparsity was invoked implicitly but never checked.</b> Dropping from 14 factors to 3 is a strong claim. <b>Instead:</b> state the assumption, and make confirmation runs at settings the screening predicts should be extreme.</li>
+</ol>
+<p class="muted">A correct sequence: Res III screen → foldover to Res IV (or Res V from the start, 14 factors = 256 runs) → identify the active subset → CCD or space-filling design over that subset with three or more levels → fit and select with hierarchy/heredity enforced → validate at withheld design points → confirmation runs near any recommended setting.</p>
+</details>
+
+<h3>Problem 7 · Multiple responses, end to end (10 pts)</h3>
+<p>A convoy configuration study has 14 factors and two responses: mean Blue casualties (lower is better) and cost (lower is better). Leadership wants (i) the set of configurations worth considering at all, (ii) a rule describing which configurations satisfy "casualties &lt; 0.5 and cost &lt; $2M", and (iii) a single recommended configuration.</p>
+<p>Describe, in order, how you would produce each deliverable, naming the specific technique for each.</p>
+<details><summary>Solution</summary>
+<p><b>(i) The set worth considering — the Pareto-optimal frontier.</b> Plot mean Blue casualties against cost in Graph Builder, remove the smoother, then <code>Rows → Row Selection → Select Dominant</code>, select both response columns, and <b>uncheck both boxes</b> since low is preferred for both — this is the min-min frontier. Everything not on the frontier is <b>strictly dominated</b>: some other configuration beats it on <i>every</i> response, so it can be discarded without any value judgment. Record membership with <code>Rows → Row Selection → Name Selection in Column</code> ("Pareto Frontier", Yes/No). Within the frontier you cannot improve one response without worsening the other — that is the honest tradeoff set to hand leadership.</p>
+<p><b>(ii) A rule for the constraint — a "Meets Constraints" response plus a classification tree.</b> Create a new column with a formula, e.g. <code>If( Mean(Alleg1Cas(Blue)) &lt; 0.5 &amp; Cost &lt; 2000000, "Yes", "No")</code> (<code>If</code> and <code>And</code> live under the <b>Conditional</b> menu). Then fit a <b>partition (classification) tree</b> to that Yes/No response with all 14 factors as X. The tree reads out as a nested set of if-then rules on factor thresholds — exactly the form a decision-maker can act on — and the Column Contributions tell you which of the 14 factors drive feasibility. Because there are 14 factors and the tree is greedy, also fit a <b>bootstrap forest</b> and compare the variable importance, so a dominant factor does not hide a close second.</p>
+<p><b>(iii) A single recommendation — desirability optimization.</b> Fit a metamodel to each response and <code>Save Columns → Prediction Formula</code>. Open <code>Graph → Profiler</code> with both prediction formulas, then <code>Optimization and Desirability → Desirability Functions</code>; set "lower is better" for both, and drag the control points so that desirability hits <b>0</b> at the constraint thresholds — this makes any infeasible configuration score 0 overall, since the total is a geometric mean. Set relative <b>Importance</b> under each column's <code>Column Info → Column Properties → Response Limits</code>. Then <code>Maximize Desirability</code>. Use the <b>Contour Profiler</b> with response limits to display the feasible (unshaded) region, and color the profiler cells to show where tradeoffs exist — both red and green in one column means that factor helps one response and hurts the other.</p>
+<p><b>Finally:</b> make <b>confirmation runs</b> at the recommended configuration and near any active constraint. An optimizer's answer is a metamodel's answer; verify it against the simulation before briefing it.</p>
+</details>
+
+<h3>Problem 8 · Budget triage (10 pts)</h3>
+<p>You have spent 153 of a 300-run budget on a 51-location design with 3 pilot replications each. Diagnostics show: (i) two regions of the factor space with no design points within a large radius; (ii) within-point standard deviations ranging from 0.4 to 6.1 across locations; (iii) cross-validated prediction error concentrated in one corner of the region; (iv) the top two Mission levels differing by less than one standard error.</p>
+<p>Allocate the remaining 147 runs. For each of the four findings, say whether it calls for exploration, replication, or refinement, and justify.</p>
+<details><summary>Solution</summary>
+<div class="scroll"><table>
+<thead><tr><th>Finding</th><th>Action</th><th>Justification</th></tr></thead>
+<tbody>
+<tr><td>(i) Large geometric holes</td><td><b>Explore</b> — add new locations</td><td>Replication has little effect on gaps. Add space-filling points there, e.g. a rotated stack of the base NOLH (N = n + (t−1)(n−1)), which adds joint coverage while preserving the marginal level set.</td></tr>
+<tr><td>(ii) Within-point SD from 0.4 to 6.1</td><td><b>Replicate</b>, adaptively</td><td>Heteroscedasticity of this magnitude means Monte Carlo noise dominates at some locations. Allocate m<sub>i</sub> ∝ σ̂<sub>i</sub>² to equalize Monte Carlo variance, or m<sub>i</sub> ∝ σ̂<sub>i</sub>√w<sub>i</sub> to minimize Σw<sub>i</sub>σ<sub>i</sub>²/m<sub>i</sub>. Impose a minimum replication count and round to integers. Also consider a variance model, and use WLS with weight m<sub>i</sub>/s<sub>i</sub>² when refitting.</td></tr>
+<tr><td>(iii) CV error concentrated in one corner</td><td><b>Explore</b>, then possibly <b>refine</b></td><td>Regional prediction error with adequate replication is mean-surface bias, not noise. Replication cannot repair bias caused by missing locations or omitted structure. Add locations in that corner; if a promising region emerges, follow with a local CCD or I-optimal design.</td></tr>
+<tr><td>(iv) Top two Missions within one standard error</td><td><b>Replicate</b>, with CRN, near the contenders</td><td>The decision is unresolved because the <i>contrast</i> is imprecise. Add paired replications at the most decision-relevant quantitative settings using <b>matched random streams</b>: Var(Ȳ<sub>i</sub> − Ȳ<sub>j</sub>) = (σ<sub>i</sub>² + σ<sub>j</sub>² − 2Cov)/m, so positive covariance shrinks the variance of the difference by 2Cov/m. If it remains unresolved, add locations near the decision boundary.</td></tr>
+</tbody></table></div>
+<p><b>A defensible split of 147:</b> roughly 40 runs on new space-filling locations covering (i) and (iii), roughly 60 on adaptive replication for (ii), roughly 30 on CRN-paired replications for the Mission contrast in (iv), and about 17 reserved for holdout design points and confirmation runs. Exact numbers are a judgment call; what matters is that each block is tied to a specific diagnostic.</p>
+<p><b>After every augmentation, recompute the diagnostics on the combined design as a single design matrix</b> — encoded-column correlations, rank and condition number, minimum distance and discrepancy, projections, and categorical balance. Near orthogonality and space-filling properties need not survive augmentation. <b>Stop</b> when cross-validated error is within tolerance, intervals are narrow enough where the decision is made, the recommendation is stable across recent batches, or the budget is gone — not when in-sample R² looks good.</p>
+</details>
+
+<h3>Problem 9 · Explain it to the sponsor (10 pts)</h3>
+<p>Write a short technical memo (roughly 200 words) answering a sponsor who asks: <i>"You have a model with R² = 0.96. Why do you need another 100 runs?"</i> Your model is a second-order regression on 40 design points, and your design-point holdout errors show a consistent one-sided displacement in the high-utilization corner.</p>
+<details><summary>Model answer</summary>
+<p>R² = 0.96 describes how well the model reproduces the 40 points it was fit to. It cannot tell us how well the model predicts at settings we have not run, and it never falls when we add terms — so a high value is partly a property of model size, not of model quality.</p>
+<p>The evidence that matters is the holdout check. We withheld complete design points and compared the model's predictions against independent simulation means there. In most of the region the differences are within two Monte Carlo standard errors, which is what we want. In the high-utilization corner the differences are <b>all displaced in the same direction</b>. A single wide interval would mean we simply need more replications; a run of same-signed displacements means the mean model itself is wrong in that corner — most likely missing curvature, since the response is known to steepen near congestion.</p>
+<p>Additional replications at the existing points would not fix this; they would shrink the error bars around the wrong curve. What is required is <b>new design points</b> in that corner, at additional factor levels, so curvature becomes estimable there. We request 100 runs: about 70 for new locations in the affected region and 30 for confirmation runs at the settings this study will actually recommend. That is the difference between a model that fits and a model we can defend to a decision-maker.</p>
+</details>
+
+</div>
+
+<script>
+window.QUIZZES = [
+{
+ id:"ex1", title:"Exam 1 · Part I — Concepts", note:"15 items, 1 point each. Comprehensive, design-weighted.",
+ questions:[
+  {t:"tf", q:"One-factor-at-a-time variation will be able to detect interaction effects, if they exist.", a:false,
+   why:"Both OFAT moves start from the same baseline, so the far corner is never visited. Adding more levels along each axis does not help. (§A1)"},
+  {t:"tf", q:"A Central Composite Design adds star points and a center point to a base factorial design in order to sample each factor at 4 levels.", a:false,
+   why:"Three levels (−1, 0, +1) in the face-centered version taught in this course. (§A4)"},
+  {t:"mc", q:"Fractional factorial designs test factors at how many levels each?", o:["3","4","It depends on the resolution","2"], a:3,
+   why:"Always 2. That is why they cannot detect nonlinear effects, and it is the universal downside of the whole family. (§A3)"},
+  {t:"mc", q:"A 2^(9−3) fractional factorial tests ___ factors at ___ levels each, using ___ design points, which is ___ of the full factorial.",
+   o:["2 factors, 9 levels, 32 DPs, 1/8","9 factors, 2 levels, 32 DPs, 1/8","9 factors, 2 levels, 64 DPs, 1/8","9 factors, 2 levels, 64 DPs, 1/4"], a:2,
+   why:"2^(9−3) = 2^6 = 64 DPs; the fraction is 2^−3 = 1/8; check 2^9 = 512 and 512/8 = 64. ✓ (§A3)"},
+  {t:"tf", q:"Fractional factorial designs test a random subset of the full factorial.", a:false,
+   why:"The subset is carefully constructed from generators, not random. (§A3)"},
+  {t:"mc", q:"In a full second-order model with 6 factors there are ___ main effects, ___ two-way interactions, and ___ quadratic terms, plus the intercept.",
+   o:["6, 12, 12","6, 12, 6","6, 15, 6","6, 15, 15"], a:2,
+   why:"C(6,2) = 15 two-way interactions and 6 quadratics. Total p = 28. The trap answer is 12 two-ways. (§A6)"},
+  {t:"tf", q:"A Resolution IV fractional factorial allows main effects and two-way interactions to be estimated without confounding.", a:false,
+   why:"That is Resolution V. Resolution IV aliases mains with three-ways and two-ways with each other. (§A3)"},
+  {t:"mc", q:"Crossing Design A (12 DPs) with Design B (4 DPs) produces how many design points?", o:["16","32","48","56"], a:2,
+   why:"Crossing multiplies: 12 × 4 = 48. (§A5)"},
+  {t:"tf", q:"Space-filling designs let you be flexible about the kinds of terms you can fit — quadratic, cubic, or higher order.", a:true,
+   why:"Because each factor is sampled at many levels. Its companion question — the same claim about fractional factorials — is False. (§A7)"},
+  {t:"mc", q:"NOLH stands for…", o:["Nearly Orthogonal Latin Hypercube","Nicely Organized Latin Hyperspace","Never Orthonormal Latin Hypersphere","Nested Orthogonal Level Hierarchy"], a:0,
+   why:"And “nearly orthogonal” means max absolute pairwise correlation under roughly 0.05. (§A8)"},
+  {t:"tf", q:"Using a NOLH for factors with only a small number of levels (say 1, 2, 3) will affect the near-orthogonality properties of the design.", a:true,
+   why:"Rounding, constraints, deleted runs, or categorical recoding all change the advertised correlations, which apply to the coded catalogue design. Recompute after any transformation. (§A8)"},
+  {t:"mc", q:"A face-centered CCD for 5 factors built on a 16-point Resolution V base with one center point has how many distinct design points?",
+   o:["21","26","27","32"], a:2,
+   why:"N = n_f + 2k + n_c = 16 + 10 + 1 = 27. (§A4)"},
+  {t:"tf", q:"Replicating a design point can help separate two aliased effects if you replicate enough times.", a:false,
+   why:"Aliasing is bias. Replication shrinks the confidence interval around the wrong target. The fix is a foldover or a higher-resolution design. (§A3)"},
+  {t:"mc", q:"A design with 17 quantitative factors that samples each factor at 129 levels using 129 runs is…",
+   o:["a Resolution V fractional factorial","a face-centered CCD","a catalogue NOLH","a 3-level full factorial"], a:2,
+   why:"The NOLH catalogue: 17–22 factors → 129 base design points, and the base DP count also equals the number of levels per factor. (§A8)"},
+  {t:"tf", q:"For a fixed number of factors, increasing the number of runs lets you increase the resolution; for a fixed number of runs, increasing the number of factors forces you to a lower resolution.", a:true,
+   why:"This is exactly what the resolution-vs-runs-vs-factors chart encodes. (§A3)"}
+ ]
+},
+{
+ id:"ex2", title:"Exam 2 · Part I — Concepts", note:"15 items, 1 point each. Comprehensive, analysis-weighted.",
+ questions:[
+  {t:"tf", q:"Replication reduces simulation noise but does not repair a defective mean model.", a:true,
+   why:"The two error terms are different: ε_ir shrinks with m, the approximation error m(x) − f(x;β) does not. (§1)"},
+  {t:"mc", q:"Training RSS when you add a term to a regression model…", o:["cannot rise","cannot fall","always falls","is unchanged"], a:0,
+   why:"Adding a term enlarges Col(X), so RSS cannot rise and training R² cannot fall — even for a useless term. (§3)"},
+  {t:"tf", q:"In an orthogonal design, the order in which terms enter a stepwise model affects the final coefficient estimates.", a:false,
+   why:"Orthogonality makes X′X diagonal: estimators are uncorrelated, entry order is irrelevant, and removing a term leaves the others unchanged. Under multicollinearity all three statements reverse. (§6)"},
+  {t:"mc", q:"Which criterion tends to select the SMALLEST model at ordinary sample sizes?", o:["Adjusted R²","AIC","BIC","Mallows Cp"], a:2,
+   why:"BIC's penalty is p·log N versus AIC's 2p. AIC targets predictive fit; BIC favors a smaller model. (§5)"},
+  {t:"tf", q:"Logistic regression coefficients are obtained by minimizing the sum of squared errors.", a:false,
+   why:"Maximum likelihood, solved iteratively; there is no closed form and no direct least-squares analogue. (§9)"},
+  {t:"mc", q:"A logistic coefficient of β on factor x means that a one-unit increase in x, all else equal, multiplies…",
+   o:["the probability by β","the probability by e^β","the odds by e^β","the log-odds by e^β"], a:2,
+   why:"The odds, by e^β. The probability change depends on where you are on the S-curve. (§9)"},
+  {t:"mc", q:"LogWorth > 2 in a JMP partition report corresponds to significance at which level?", o:["0.05","0.02","0.01","0.001"], a:2,
+   why:"LogWorth = −log₁₀(p) and −log₁₀(0.01) = 2. (§10)"},
+  {t:"tf", q:"In a bootstrap forest, growing each individual tree sufficiently large is what minimizes variance.", a:false,
+   why:"Growing trees large minimizes BIAS within each tree; AVERAGING across trees minimizes variance. (§11)"},
+  {t:"mc", q:"Overall desirability is computed as the…", o:["arithmetic mean of individual desirabilities","geometric mean of individual desirabilities","maximum individual desirability","sum of individual desirabilities"], a:1,
+   why:"Which is why any single zero forces the overall value to zero. (§15)"},
+  {t:"tf", q:"In the Contour Profiler, the shaded region is where the response constraint has been met.", a:false,
+   why:"Reversed: unshaded/white = feasible, shaded = constraint not met. (§16)"},
+  {t:"mc", q:"The Prediction Profiler shows ___ cross sections; the Contour Profiler shows ___ cross sections.",
+   o:["horizontal; vertical","vertical; horizontal","vertical; vertical","horizontal; horizontal"], a:1,
+   why:"Prediction = vertical (effect of each factor). Contour = horizontal (where a grid plane cuts the surface). (§16)"},
+  {t:"tf", q:"A regression fit to design-point means typically shows a higher R² than the same model fit to all replications, because within-point noise is no longer part of the plotted response.", a:true,
+   why:"True — and it is an artifact, not evidence that the mean model improved. (§8)"},
+  {t:"mc", q:"In a train / validate / test split, the TEST set is used to…",
+   o:["fit the coefficients","decide when the model is becoming too complex","evaluate predictive performance independently of both fitting and selection","estimate the simulation variance"], a:2,
+   why:"Training fits, validation selects and tunes, test evaluates. (§17)"},
+  {t:"tf", q:"A model that is too simple has high bias and low variance.", a:true,
+   why:"And too complex is low bias, high variance. Generalizability lives in between, and training error cannot locate it. (§17)"},
+  {t:"mc", q:"An alternative on the Pareto-optimal frontier is one that…",
+   o:["maximizes the weighted sum of responses","is not strictly dominated by any other alternative","meets all constraints","has the highest desirability"], a:1,
+   why:"Non-dominated. Strictly dominated means some other alternative is better with respect to EVERY response. (§14)"}
+ ]
+},
+{
+ id:"ex3", title:"Exam 3 · Part I — Concepts", note:"15 items, 1 point each. Integrative and hardest.",
+ questions:[
+  {t:"mc", q:"A 2^(6−2) design is built from two generators. How many aliases does each effect have?",
+   o:["1","2","3","4"], a:2,
+   why:"2^p − 1 = 2² − 1 = 3. With p generators the defining relation holds 2^p words (the generators and their products), and every effect has 2^p − 1 aliases. (§A3)"},
+  {t:"tf", q:"A design can have very low maximum pairwise column correlation and still have poor space-filling geometry.", a:true,
+   why:"Low linear correlation can coexist with clusters and empty regions. Correlation, minimum distance, discrepancy, and projections detect different failure modes; no single scalar catches them all. (§A7)"},
+  {t:"mc", q:"You fit a metamodel to simulation output and want to compare two nested candidate models. Which comparison is LEAST informative?",
+   o:["AICc","BIC","Training R²","Leave-one-design-point-out PRESS"], a:2,
+   why:"Training R² cannot fall when terms are added, so it always favors the larger model regardless of merit. (§3, §5)"},
+  {t:"tf", q:"The omitted-variable bias term (X₁′X₁)⁻¹X₁′X₂β₂ and the aliasing relation Â = A + BC describe the same phenomenon, with aliasing being the case of perfect correlation.", a:true,
+   why:"Deleting or failing to include a real term shifts the surviving estimates by an amount proportional to the cross-product of the columns. Aliasing is the |r| = 1 extreme. (§6, §A3)"},
+  {t:"mc", q:"Under which condition does adding replications at existing design points do essentially nothing useful?",
+   o:["Large within-point variance with smooth validation residuals","Small within-point variance with large regional cross-validation error","Two candidate decisions within one standard error","Heteroscedastic output variance"], a:1,
+   why:"Small noise with large regional CV error is mean-surface bias. Replication reduces Monte Carlo variance at observed locations; it cannot repair bias from missing locations or omitted structure. (§A10)"},
+  {t:"tf", q:"Doubling the factor range and doubling the replications reduce Var(β̂₁) by the same amount.", a:false,
+   why:"Doubling replications halves it; doubling the range quarters it, because the range enters the denominator squared. (§4)"},
+  {t:"mc", q:"A NOLH with 65 design points is used for 13 quantitative factors. The full quadratic model in those factors is…",
+   o:["estimable, with 65 − 105 error degrees of freedom","estimable, because a NOLH samples at 65 levels per factor","not estimable, because it has 105 coefficients and there are only 65 distinct design points","not estimable, because NOLHs cannot fit quadratic terms"], a:2,
+   why:"p = 1 + 13 + 13 + 78 = 105 > 65. Option D is wrong for a different reason: a NOLH CAN support quadratic terms in principle — the constraint here is run count, not level count. (§A6, §A8)"},
+  {t:"tf", q:"Common random numbers reduce the variance of contrasts, and as a side effect make outputs across design points correlated, so subsequent regression and validation must not assume independence.", a:true,
+   why:"Both halves are true, and the second half is the part most often forgotten. Preserve replication identity so paired analyses stay possible. (§A10)"},
+  {t:"mc", q:"Backward elimination cannot be used when…",
+   o:["the design is orthogonal","the response is categorical","the full candidate model is not estimable","there are more than 10 factors"], a:2,
+   why:"You cannot start from a model you cannot fit. Forward selection still runs — but it cannot create information absent from the design either. (§5)"},
+  {t:"tf", q:"A partition tree that reaches R² = 0.98 after 30 splits is preferable to one that reaches R² = 0.85 after 4 splits.", a:false,
+   why:"Not on that evidence. Split History R² is training R², which rises with every split; 30 splits on a modest data set is overfitting, and the tree becomes unreadable. Judge on validation performance and parsimony. (§10, §13, §17)"},
+  {t:"mc", q:"Which pairing of criterion and estimand is correct?",
+   o:["D-optimality for worst-case prediction variance","I-optimality for average prediction variance over the region","G-optimality for average coefficient variance","A-optimality for the volume of the coefficient confidence ellipsoid"], a:1,
+   why:"D = volume of the coefficient ellipsoid; A = average coefficient variance; E = worst-estimated coefficient direction; I = average prediction variance; G = worst-case prediction variance. (§A10)"},
+  {t:"tf", q:"Balance in a mixed-factor design implies near orthogonality of the encoded columns.", a:false,
+   why:"They are different requirements. Balance is about level counts near λ = n/L; near orthogonality is about correlations among encoded columns. Report both. (§A9)"},
+  {t:"mc", q:"A 3-level nominal factor interacting with 8 continuous factors contributes how many interaction columns to the model matrix?",
+   o:["8","16","24","3"], a:1,
+   why:"The nominal factor takes g − 1 = 2 contrast columns, and each interacts with all 8 continuous factors: 2 × 8 = 16. (§A9)"},
+  {t:"tf", q:"A stochastic simulation's output variance can grow with a factor even after the mean model fits well, and a fan in the within-point residuals diagnoses this without implying the mean model is wrong.", a:true,
+   why:"A variance problem is not a mean problem. The remedy is weighted least squares and/or adaptive replication, not a different mean model. (§7)"},
+  {t:"mc", q:"A 300-run budget is described as “the design.” The best response is that…",
+   o:["300 runs is sufficient for most studies","a budget does not specify a design — it could be 300 locations once each, 50 locations with six replications, or an adaptive allocation","the number of replications should always equal the number of locations","budgets should be expressed in design points, not runs"], a:1,
+   why:"Locations and replications solve different statistical problems, and the split between them is the actual design decision. (§A10)"}
+ ]
+}
+];
+</script>
+<script src="assets/quiz.js"></script>
+</body>
+</html>

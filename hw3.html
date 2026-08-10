@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OA4333 — HW3 Workbook and JMP Lab</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <h1>HW3 Workbook</h1>
+    <p>A reconstructed assignment in HW1/HW2 format, plus a hands-on JMP lab on your own data</p>
+    <nav class="top">
+      <a href="index.html">Plan</a>
+      <a href="guide.html">Full Guide</a>
+      <a href="cheatsheet.html">Cheat Sheet</a>
+      <a href="quizzes.html">5 Practice Quizzes</a>
+      <a href="exams.html">3 Practice Exams</a>
+      <a href="hw3.html" class="here">HW3 Workbook</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+<div class="box warn">
+<p style="margin-top:0"><b>Be clear about what this is.</b> HW3 is not in your course folder — per the syllabus it is posted in Week 5 and covers the analysis/metamodeling block. What follows is a <b>reconstruction</b>, built to match the observable pattern of HW1 and HW2 exactly:</p>
+<ul>
+<li>100 points, <b>five problems</b>, roughly four parts each</li>
+<li>Instructions verbatim from HW1/HW2: <i>"Give numeric answers as plain numbers without units, and keep conceptual answers to one to three sentences. Only the final answer is graded."</i></li>
+<li>A mix of exact arithmetic and short conceptual justification, weighted toward applications</li>
+<li>Built on the datasets you actually have — <code>StochLan_FullFactorial.csv</code> and <code>StochLan_AdHoc.csv</code></li>
+</ul>
+<p style="margin-bottom:0">Work it as preparation. When the real HW3 posts, swap in the actual problems — the underlying skills will be the same ones drilled here.</p>
+</div>
+
+<h2 style="margin-top:1.2em">OA4333 — Homework 3</h2>
+<p style="text-align:center;margin:0"><i>Analysis of Experiment Data and Metamodeling</i><br>
+<span class="muted">Covers lecture material from Statistical Summaries and Visualization through Bootstrap Random Forest.<br>100 points · five problems</span></p>
+
+<p><b>Instructions.</b> Write each answer in the space after the question. Give numeric answers as plain numbers without units, and keep conceptual answers to one to three sentences. Only the final answer is graded.</p>
+
+<p class="muted"><b>Background for Problems 1–5.</b> The <code>StochLan</code> data sets are results from a stochastic Lanchester square-law (aimed fire) simulation. The four input factors are InitialBlue (A), BlueKillRedRate (α), InitialRed (B), and RedKillBlueRate (β); the three outputs are FinalBlue, FinalRed, and BattleDuration. <code>StochLan_FullFactorial.csv</code> is a 3⁴ = 81 design-point full factorial run 100 times each (8,100 rows). <code>StochLan_AdHoc.csv</code> is 9 haphazardly chosen design points run 100 times each (900 rows).</p>
+
+<hr>
+
+<h3>Problem 1. Metamodel Structure and What the Design Supports (20 points)</h3>
+<ol type="a">
+<li>(5 pts) How many terms are in a full second-order model for the four StochLan factors, counting the intercept?</li>
+<li>(5 pts) Does the 81-point full factorial support estimating every term of that model? Does it support estimating a cubic term in any factor? Answer both and justify each in one sentence.</li>
+<li>(5 pts) Can the full second-order model be fit from the 9 design points in <code>StochLan_AdHoc.csv</code>? State what the 900 rows do and do not buy you.</li>
+<li>(5 pts) A colleague proposes running 100 additional replications at each of the 9 ad-hoc points so that the second-order model becomes estimable. Respond in one to three sentences.</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a)</b> p = 1 + 4 + 4 + C(4,2) = 1 + 4 + 4 + 6 = <b>15</b>.</p>
+<p><b>(b)</b> <b>Second order: yes.</b> There are 81 distinct design points and only 15 coefficients, leaving 66 error degrees of freedom at the design-point level; each factor is sampled at 3 levels, which is the minimum needed to make pure quadratics identifiable. <b>Cubic: no.</b> A degree-3 polynomial needs at least 4 distinct levels per factor, and a 3⁴ design supplies only 3.</p>
+<p><b>(c)</b> <b>No.</b> There are only 9 distinct design points against 15 coefficients, so the model matrix cannot have full column rank. The 900 rows buy <b>precision</b> — Var(Ȳ<sub>i</sub>) = σ<sub>i</sub>²/100 at each of the 9 locations — and they let you estimate the within-point variance σ<sub>i</sub>². They do <b>not</b> buy rank, they do not separate aliased or collinear columns, and they do not reveal curvature anywhere the design never visited.</p>
+<p><b>(d)</b> It will not work. Replication repeats <i>rows</i> of the model matrix, so it raises N without raising rank; 200 replications at 9 points still gives only 9 distinct rows against 15 coefficients. New shape information requires <b>new design points</b>, not more runs at the old ones.</p>
+</details>
+
+<h3>Problem 2. Fitting, R², and Degrees of Freedom (20 points)</h3>
+<p>You fit the same second-order model (all 15 terms) to <code>StochLan_FullFactorial</code> twice: once to all 8,100 rows, and once after <code>Tables → Summary</code> collapses the data to 81 rows of design-point means.</p>
+<ol type="a">
+<li>(5 pts) Will the two fits produce different coefficient estimates? Justify.</li>
+<li>(5 pts) Give the error degrees of freedom for each fit.</li>
+<li>(5 pts) Which fit will report the higher R², and state in one to two sentences why that is not evidence of a better mean model.</li>
+<li>(5 pts) The fit to the 81 means reports R² = 0.732. Compute the adjusted R². Give three decimals.</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a)</b> <b>No — the coefficient estimates are identical.</b> Fitting OLS to every replication is equivalent to fitting the design-point means by weighted least squares with weight m<sub>i</sub>; here every m<sub>i</sub> = 100, so the weights are constant and unweighted OLS on the means gives exactly the same β̂.</p>
+<p><b>(b)</b> All rows: 8100 − 15 = <b>8085</b>. Means: 81 − 15 = <b>66</b>.</p>
+<p><b>(c)</b> The <b>summarized</b> fit reports the higher R². Averaging 100 replications removes the within-point simulation noise from the response, so a larger share of the remaining variability is explainable by the mean model — it is a property of what is being plotted, not of the fitted surface, which is identical in both fits.</p>
+<p><b>(d)</b> R²<sub>adj</sub> = 1 − [(N−1)/(N−p)](1 − R²) = 1 − (80/66)(0.268) = 1 − (1.21212)(0.268) = 1 − 0.32485 = <b>0.675</b>.</p>
+</details>
+
+<h3>Problem 3. Multicollinearity and Independent Estimation (20 points)</h3>
+<ol type="a">
+<li>(4 pts) You run <code>Analyze → Multivariate Methods → Multivariate</code> on the four input columns of <code>StochLan_FullFactorial</code>. What will the off-diagonal correlations be, and why?</li>
+<li>(4 pts) You run the same thing on <code>StochLan_AdHoc</code>. What will be different?</li>
+<li>(4 pts) In the ad-hoc stepwise fit you remove BlueKillRedRate, and the coefficient on RedKillBlueRate moves by 40%. Interpret this in one to three sentences.</li>
+<li>(4 pts) State the three-part contrast between an orthogonal design and a collinear one, with respect to fitting a regression metamodel.</li>
+<li>(4 pts) Write the expression for the shift induced in the surviving coefficients when a real term is omitted, and state the exact condition under which it is zero.</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a)</b> Essentially <b>zero</b> (to numerical precision). A full factorial is orthogonal: it enumerates every combination of levels, so no factor column carries information about any other. X′X is diagonal.</p>
+<p><b>(b)</b> The off-diagonals will be <b>nonzero</b>, possibly substantially so. The 9 points were chosen haphazardly rather than constructed, so the columns are correlated and X′X is no longer diagonal. Standard errors of the coefficients will be inflated.</p>
+<p><b>(c)</b> It means the two columns are correlated, so they do <b>not</b> carry independent information: deleting one <b>redistributes its apparent effect</b> onto the terms that remain. Consequently no individual coefficient in the ad-hoc fit can be read as "the effect of that factor," and the order in which terms entered the stepwise model determined which one got credit for the shared explanatory power.</p>
+<p><b>(d)</b></p>
+<div class="scroll"><table><thead><tr><th></th><th>Orthogonal</th><th>Collinear</th></tr></thead>
+<tbody>
+<tr><td>Can effects be estimated independently?</td><td>Yes</td><td>No</td></tr>
+<tr><td>Does stepwise entry order matter?</td><td>No</td><td>Yes</td></tr>
+<tr><td>Does adding/removing a term change the other coefficients?</td><td>No</td><td>Yes</td></tr>
+</tbody></table></div>
+<p><b>(e)</b> If the truth is y = X₁β₁ + X₂β₂ + ε but X₂ is omitted, then</p>
+<div class="eq">E[β̃₁ | X] = β₁ + (X₁′X₁)<sup>−1</sup>X₁′X₂β₂</div>
+<p>The shift is the second term, and it is <b>exactly zero when X₁′X₂ = 0</b> — that is, when the retained and omitted columns are orthogonal.</p>
+</details>
+
+<h3>Problem 4. Logistic Regression (20 points)</h3>
+<p>You add a categorical column <code>Winner</code> to <code>StochLan_FullFactorial</code> via <code>Cols → New Columns → Column Properties → Formula</code>, taking the value Blue when FinalBlue &gt; 0 and Red otherwise, and fit a nominal logistic model with target level Blue. The fitted model is</p>
+<div class="eq">logit P(Blue wins) = −2.60 + 0.031·InitialBlue + 145·BlueKillRedRate − 0.022·InitialRed − 160·RedKillBlueRate</div>
+<ol type="a">
+<li>(4 pts) Why is logistic regression appropriate here rather than standard least squares?</li>
+<li>(4 pts) By what factor does adding 10 to InitialBlue multiply the odds that Blue wins? Give two decimals.</li>
+<li>(4 pts) Compute P(Blue wins) at InitialBlue = 80, BlueKillRedRate = 0.020, InitialRed = 90, RedKillBlueRate = 0.005.</li>
+<li>(4 pts) Interpret the value of the linear predictor you obtained in part (c) in one sentence.</li>
+<li>(4 pts) A teammate refits the same model using <code>Fit Model</code> with Personality = Generalized Linear Model, Binomial, Logit, and reports coefficients with every sign reversed. Explain what happened and how to fix it.</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a)</b> The response is <b>categorical with two levels</b>, so it is bounded and its errors are not normal with constant variance — the OLS assumptions fail. Logistic regression is a generalized linear model that pairs a Binomial distribution with a logit link, mapping the bounded probability onto an unbounded linear predictor so a linear model can legitimately be fit.</p>
+<p><b>(b)</b> The change in the linear predictor is 10 × 0.031 = 0.31, so the odds are multiplied by e<sup>0.31</sup> = <b>1.36</b> — about a 36% increase in the odds.</p>
+<p><b>(c)</b> Linear predictor = −2.60 + 0.031(80) + 145(0.020) − 0.022(90) − 160(0.005)<br>
+= −2.60 + 2.48 + 2.90 − 1.98 − 0.80 = <b>0.00</b><br>
+P = e<sup>0</sup>/(1 + e<sup>0</sup>) = 1/2 = <b>0.500</b>.</p>
+<p><b>(d)</b> A linear predictor of exactly 0 means the log-odds are zero, so the odds are 1:1 — this factor combination sits precisely on the model's <b>decision boundary</b>, where Blue and Red are equally likely to win.</p>
+<p><b>(e)</b> The GLM personality predicts the <b>first level</b> of the response by default, so it is modeling P(Red wins) rather than P(Blue wins). Every coefficient therefore flips sign and the profiler direction reverses. <b>Fix:</b> select the <code>Winner</code> column, then <code>Cols → Col Info → Column Properties → Value Order</code>, and reorder so Blue appears first. The two fits will then agree exactly.</p>
+</details>
+
+<h3>Problem 5. Trees, Forests, and Choosing a Metamodel (20 points)</h3>
+<ol type="a">
+<li>(4 pts) You fit a partition tree to FinalBlue and another to Winner. Name each type of tree and state what distinguishes them.</li>
+<li>(4 pts) A split in your tree reports LogWorth = 3.4. Is it significant at the 0.01 level? Show the reasoning.</li>
+<li>(4 pts) After 40 splits your Split History shows R² = 0.99. Your teammate proposes reporting this tree. Respond in one to three sentences.</li>
+<li>(4 pts) BlueKillRedRate is chosen for nearly every split, and you suspect InitialRed is a strong "close second." Name two things you can do, one within the Partition platform and one outside it.</li>
+<li>(4 pts) Under what circumstance would a hybrid partition-tree-plus-regression model outperform either technique alone, and what is the required intermediate step in JMP?</li>
+</ol>
+<details><summary>Solution</summary>
+<p><b>(a)</b> FinalBlue is continuous, so that is a <b>regression tree</b>. Winner is categorical, so that is a <b>classification tree</b>. Both use the same recursive binary-splitting algorithm; what distinguishes them is the type of response and therefore the splitting criterion and the quantity predicted at each leaf (a mean versus a class/probability).</p>
+<p><b>(b)</b> <b>Yes.</b> LogWorth = −log₁₀(p), so p = 10<sup>−3.4</sup> ≈ 0.0004. Since −log₁₀(0.01) = 2, any LogWorth above 2 is significant at the 0.01 level, and 3.4 &gt; 2.</p>
+<p><b>(c)</b> Do not report it on that evidence. Split History R² is <b>training</b> R², and it rises with every additional split by construction — 40 splits on this data set is overfitting, and the tree will be unreadable. Judge the tree on <b>validation</b> performance (a validation column or k-fold at the design-point level) and on parsimony, keeping only the splits that earn their complexity.</p>
+<p><b>(d)</b> The partition algorithm is <b>greedy</b>, so a dominant predictor can crowd out an alternative that is always a close second.</p>
+<ul>
+<li><b>Inside Partition:</b> expand the gray triangle next to <b>Candidates</b> at a node to compare the next possible splits and their LogWorths, then use the node's red triangle to force <b>Split Specific</b> on InitialRed (choosing the factor and/or cut point yourself) and see how much variability it can explain.</li>
+<li><b>Outside Partition:</b> fit a <b>bootstrap random forest</b>. Because each tree sees only a bootstrap sample of the rows and only a random subset of predictors at each split, BlueKillRedRate is not even offered in many trees, so InitialRed gets a fighting chance; then read <b>Column Contributions</b> for the variable importance.</li>
+</ul>
+<p><b>(e)</b> A hybrid wins when the response <b>trends smoothly within distinct regimes</b> that are separated by sharp jumps — a pure regression has to bend through the jumps, and a pure tree has to approximate each trend with a staircase of splits. <b>Required intermediate step:</b> fit the partition tree first, then <code>Save Columns → Save Leaf Labels</code>; in <code>Fit Model</code>, select the continuous factor and the leaf label together and apply <code>Macro → Factorial to Degree</code>, so the leaf label's interaction with the factor produces a separate slope inside each regime.</p>
+</details>
+
+<hr>
+
+<h2 id="lab">The JMP Lab — do this with your own hands</h2>
+<div class="box tip">Reading the decks is not a substitute for this. The exam asks you to <b>interpret JMP output</b>, and you will read it far faster if you have generated it once yourself. Budget about 90 minutes. Files are in <code>OA4333 Summer 2026\weeks_456\</code>.</div>
+
+<h3>Lab A · Exploration and correlation structure (15 min)</h3>
+<ol class="steps">
+<li>Open <code>car_mpg.csv</code>. <b>Analyze → Distribution</b> on several columns. Identify the histogram, the outlier box plot, the median line, and the mean confidence diamond. Click an outlier and watch it highlight in the data table — that is <b>dynamic linking</b>.</li>
+<li><b>Graph → Graph Builder.</b> Drag columns around until you find one relationship worth showing someone.</li>
+<li>Open <code>beer.csv</code> (observational, not designed) and repeat. Note how much messier an observational data set looks than a designed one.</li>
+<li>Open <code>StochLan_FullFactorial.csv</code>. <b>Analyze → Multivariate Methods → Multivariate</b>, putting the four input columns into <b>Y, Columns</b>. <b>Write down the off-diagonal correlations.</b></li>
+<li>Do the same for <code>StochLan_AdHoc.csv</code>. <b>Write these down too, and compare.</b> This one comparison is the whole point of the in-class activity.</li>
+</ol>
+
+<h3>Lab B · Main-effects regression (10 min)</h3>
+<ol class="steps">
+<li>With <code>StochLan_FullFactorial</code> open: <b>Analyze → Fit Model</b>.</li>
+<li><b>FinalBlue</b> → the <b>Y</b> button. The four factors → <b>Add</b>.</li>
+<li>Personality = <b>Standard Least Squares</b>; Emphasis = <b>Effect Screening</b>; <b>Run</b>. (Dismiss the "no interactions to plot" warning.)</li>
+<li>Record R², RMSE, and which terms are significant.</li>
+</ol>
+
+<h3>Lab C · Stepwise with all second-order terms (20 min)</h3>
+<ol class="steps">
+<li><b>Analyze → Fit Model</b>; FinalBlue → <b>Y</b>.</li>
+<li>Select the four factors → <b>Macros → Factorial to Degree</b> (default Degree 2 ⇒ up to two-way interactions).</li>
+<li>Select the four factors <i>again</i> → <b>Macros → Polynomial to Degree</b> (default Degree 2 ⇒ quadratic terms).</li>
+<li>Personality = <b>Stepwise</b> → <b>Run</b>. Leave the defaults: <b>Minimum BIC, Forward, Combine</b>.</li>
+<li><b>Go.</b> Check marks appear next to the terms that entered. <b>Make Model.</b> Emphasis = <b>Effect Screening</b> → <b>Run</b>.</li>
+<li><b>The key experiment.</b> Red triangle → <b>Redo → Relaunch Analysis</b>. Highlight one <i>important</i> main effect in <b>Construct Model Effects</b> and hit <b>Remove</b> (say Yes when asked to remove terms containing it). <b>Run.</b>
+  <br><b>Record what happened to the remaining coefficients.</b></li>
+<li>Now repeat steps 1–6 on <code>StochLan_AdHoc.csv</code> and record the same thing.</li>
+</ol>
+<div class="box key"><b>What you should see, and what it means.</b> On the <b>full factorial</b> (orthogonal), removing a term leaves the other coefficients essentially unchanged, and entry order does not matter — effects can be estimated independently. On the <b>ad-hoc</b> data (collinear), removing a term visibly moves the survivors, and whichever correlated term entered first absorbed the shared explanatory power. If you can state this contrast from memory, you have the single most likely short-answer question on the analysis half of the exam.</div>
+
+<h3>Lab D · Summarize and refit (10 min)</h3>
+<ol class="steps">
+<li>On <code>StochLan_FullFactorial</code>: <b>Tables → Summary</b>. Put all four X columns into <b>Group</b>. Select FinalBlue and choose <b>Statistics → Mean</b>. Name the table. You now have 81 rows.</li>
+<li>Refit the same stepwise model to the summarized table.</li>
+<li>Compare against the 8,100-row fit: <b>R², N, term standard errors, number of significant terms.</b> Write all four down.</li>
+</ol>
+
+<h3>Lab E · Partition tree and contour plot (20 min)</h3>
+<ol class="steps">
+<li><b>Analyze → Predictive Modeling → Partition.</b> FinalBlue → <b>Y, Response</b>; the four factors → <b>X, Factor</b>. OK.</li>
+<li>Hit <b>Split</b> repeatedly, watching R² in the Split History. Stop when additional splits stop being worth the complexity — and notice how easy it is to keep going past that point.</li>
+<li>At any node, expand the gray <b>Candidates</b> triangle. Which factor has the highest LogWorth? Use a node's red triangle → <b>Split Specific</b> to force a different factor and see what it explains.</li>
+<li>Read <b>Column Contributions</b> for the relative impact of each factor.</li>
+<li><b>Graph → Contour Plot</b> with RedKillBlueRate and BlueKillRedRate, checking <b>Fill Areas</b>. Right-click the legend → <b>Gradient</b> to reverse colors so green means good. <b>Describe the interaction you see in one sentence</b> — this is an interaction read directly off the data, with no model in between.</li>
+</ol>
+
+<h3>Lab F · Classification tree and forest (15 min)</h3>
+<ol class="steps">
+<li><b>Cols → New Columns</b>, name it <code>Winner</code>, then <b>Column Properties → Formula</b>: <code>If( FinalBlue &gt; 0, "Blue", "Red" )</code>.</li>
+<li>Fit a Partition with <code>Winner</code> as Y. Because the response is categorical this is now a <b>classification</b> tree. Right-click a bar → <b>Set Colors</b> and <b>Cell Labeling</b>; hold Ctrl to broadcast the setting to every node.</li>
+<li><b>Analyze → Predictive Modeling → Bootstrap Forest</b> with FinalBlue as Y and the four factors as X. Note the settings for terms sampled per split and proportion of rows per tree. Run it, then red triangle → <b>Column Contributions</b>.</li>
+<li>Compare the forest's variable importance against the single tree's. Any factor that ranks higher in the forest than in the tree is a "close second" the greedy algorithm was suppressing.</li>
+</ol>
+
+<h3>Lab G · Validation (10 min)</h3>
+<ol class="steps">
+<li>Re-open the stepwise fit and click <b>Validation</b>; let JMP create a validation column (default 70/30). Note that the stopping rule changes to <b>Max Validation RSquare</b> and that results now report per group.</li>
+<li><b>Then stop and think about what you just did.</b> On the 8,100-row table, that split was row-wise, so replications of the same design point landed on both sides. Write one sentence explaining why that number is not trustworthy, and what you would do instead.</li>
+</ol>
+<div class="box warn"><b>Answer:</b> it is <b>information leakage</b> — the "validation" rows come from design points already in the training set, so the model is being scored on its ability to reproduce a mean it has already fit. Split at the <b>design-point</b> level instead, holding out complete design points with all their replications, distributed across the region where the metamodel will be used.</div>
+
+<hr>
+
+<h2>If the real HW3 looks different</h2>
+<p>Five things are near-certain to appear in some form, because they are what weeks 4 and 5 are <i>about</i> and because HW1 and HW2 each hit their block's core the same way. If you can do all five cold, you are covered regardless of the exact wording:</p>
+<ol>
+<li><b>Count the terms in a second-order model and compare against distinct design points.</b> Every homework so far has had a counting problem.</li>
+<li><b>Explain what replication does and does not buy.</b> HW2 problem 2(c) asked essentially this in a design context; the analysis version is the same idea.</li>
+<li><b>Contrast orthogonal and collinear designs</b> in terms of independent estimation, entry order, and coefficient stability.</li>
+<li><b>Interpret a logistic coefficient as an odds multiplier</b> and compute a probability from a linear predictor.</li>
+<li><b>Choose a metamodel for a described response shape</b> and justify it — regression, tree, forest, hybrid, or logistic.</li>
+</ol>
+<p>Two more that are likely, given how much lecture time they got: computing adjusted R² from R², N, and p; and reading a residual plot to distinguish a <i>mean</i> problem from a <i>variance</i> problem.</p>
+
+</div>
+</body>
+</html>

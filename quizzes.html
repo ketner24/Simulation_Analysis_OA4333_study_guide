@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OA4333 — 5 Practice Quizzes (Weeks 4–6)</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <h1>Five Practice Quizzes — Weeks 4, 5, 6</h1>
+    <p>Self-grading. Every question carries an explanation that points back to the guide.</p>
+    <nav class="top">
+      <a href="index.html">Plan</a>
+      <a href="guide.html">Full Guide</a>
+      <a href="cheatsheet.html">Cheat Sheet</a>
+      <a href="quizzes.html" class="here">5 Practice Quizzes</a>
+      <a href="exams.html">3 Practice Exams</a>
+      <a href="hw3.html">HW3 Workbook</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+<div class="box">
+<p style="margin-top:0"><b>Format.</b> Fifteen questions each, one point each — matching the graded Quiz 1 on Sakai (True/False and multiple choice) with a few fill-in-the-blank items in the style of Practice Quiz 1. Difficulty is set at the level the instructor has actually asked: mostly conceptual discriminations, with small exact computations mixed in.</p>
+<p style="margin-bottom:0"><b>How to use these.</b> Take one cold, no notes. Grade it. For every miss, open the guide section named in the explanation and re-read it <i>before</i> moving to the next quiz. Do not take all five in one sitting — spacing them is what makes them work.</p>
+</div>
+
+<div class="scroll">
+<table>
+<thead><tr><th>Quiz</th><th>Focus</th><th>Guide sections</th></tr></thead>
+<tbody>
+<tr><td><a href="#pq1">1</a></td><td>Metamodeling foundations; polynomial terms; least squares and R²; what the design controls</td><td>§0–§4</td></tr>
+<tr><td><a href="#pq2">2</a></td><td>Stepwise regression, selection criteria, multicollinearity and orthogonality</td><td>§5–§6</td></tr>
+<tr><td><a href="#pq3">3</a></td><td>Diagnostics, replications vs. design-point means, logistic regression</td><td>§7–§9</td></tr>
+<tr><td><a href="#pq4">4</a></td><td>Partition trees, bootstrap forest, neural nets, hybrid models, visualization</td><td>§0, §10–§13</td></tr>
+<tr><td><a href="#pq5">5</a></td><td>Multiple responses, desirability, profilers, validation — plus integrative items</td><td>§14–§17 (hardest)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="pq1">Practice Quiz 1</h2>
+<div id="host_pq1"></div>
+
+<h2 id="pq2">Practice Quiz 2</h2>
+<div id="host_pq2"></div>
+
+<h2 id="pq3">Practice Quiz 3</h2>
+<div id="host_pq3"></div>
+
+<h2 id="pq4">Practice Quiz 4</h2>
+<div id="host_pq4"></div>
+
+<h2 id="pq5">Practice Quiz 5</h2>
+<div id="host_pq5"></div>
+
+</div>
+
+<script>
+window.QUIZZES = [
+{
+ id:"pq1", title:"Quiz 1 · Metamodeling foundations, polynomial terms, least squares, design levers",
+ note:"15 questions, 1 point each. Guide §0–§4.",
+ questions:[
+  {t:"tf", q:"A metamodel is called a “model of a model” because it is fit to the output of a simulation model, and it may be used as a surrogate for that simulation.", a:true,
+   why:"The target is the response surface η(x) = E[Y|x]; the metamodel f̂(x) is a cheap approximation to it. (§1, §A1)"},
+  {t:"tf", q:"With enough replications at two factor levels, you will eventually be able to detect whether the response curves between those levels.", a:false,
+   why:"Replication reduces simulation noise only. Curvature is a defect of the mean model — approximation error — and no amount of replication touches it. Ten thousand replications at two levels still cannot reveal curvature between them. New levels are required. (§1, §4)"},
+  {t:"mc", q:"A full second-order polynomial in the inputs is still handled by ordinary linear-regression machinery. Why?",
+   o:["Because the fitted surface is always a straight line","Because it is linear in the coefficients β, even though it is nonlinear in the inputs","Because interaction and quadratic terms are dropped before fitting","Because the inputs are always coded to −1 and +1"], a:1,
+   why:"“Linear model” means linear in the parameters. x₁x₂ and x₁² are just additional columns of X. (§2)"},
+  {t:"mc", q:"A full second-order model in 7 quantitative factors contains how many terms in total (including the intercept)?",
+   o:["15","29","36","50"], a:2,
+   why:"1 intercept + 7 main + 7 quadratic + C(7,2)=21 two-way = 36. Equivalently (k+1)(k+2)/2 = 8·9/2 = 36. (§A6)"},
+  {t:"tf", q:"Adding a term to a regression model can cause the training R² to decrease.", a:false,
+   why:"Adding a term enlarges Col(X), so training RSS cannot rise and training R² cannot fall — even if the added term is useless for prediction. Adjusted R² can fall; plain R² cannot. (§3)"},
+  {t:"mc", q:"Which is the strongest evidence that a metamodel will predict well at settings you have not run?",
+   o:["A high R²","A high adjusted R²","A low RMSE on the fitting data","Small errors at withheld design points"], a:3,
+   why:"R², adjusted R², and RMSE are all in-sample diagnostics. Prediction at withheld design points is the stronger check. (§3, §4)"},
+  {t:"tf", q:"Doubling the factor range and doubling the number of replications have the same effect on the variance of an estimated slope.", a:false,
+   why:"Var(β̂₁) = (σ²_U/m_U + σ²_L/m_L)/(x_U − x_L)². Doubling replications halves the numerator, so the variance halves. Doubling the range squares in the denominator, so the variance is quartered. Different levers, different returns. (§4)"},
+  {t:"mc", q:"Two experiments on the same simulation produce the same RMSE, but one sampled a wide factor range and the other a short range. Which statement is correct?",
+   o:["They are equally informative about the slope, since RMSE is equal","The wide-range design is more informative about the slope","The short-range design is more informative about the slope","Equal RMSE means the two designs are statistically equivalent"], a:1,
+   why:"RMSE measures vertical distance from the fitted line; equal vertical scatter gives equal RMSE. But the wide design has more spread in x, which shrinks Var(β̂₁). RMSE is not a measure of design quality. (§4)"},
+  {t:"fill", q:"How many distinct design points are needed, at minimum, to fit every term of a full second-order model in 5 factors <i>and</i> retain at least one degree of freedom for error?", a:["22"],
+   why:"p = 1 + 5 + 5 + 10 = 21 terms, so you need 21 points to fit and 22 to also have df_err ≥ 1. This is Practice Quiz 1 question 3 verbatim. (§A6)"},
+  {t:"tf", q:"If X₁ and X₂ interact, then the ability of X₁ to affect the response depends on the level of X₂ — and symmetrically, X₂'s effect depends on X₁.", a:true,
+   why:"An interaction is an “it depends” relationship and it runs both ways: ∂f/∂x₁ = β₁ + β₁₂x₂ + … (§2)"},
+  {t:"mc", q:"What is the graphical signature of a two-way interaction?",
+   o:["A U-shaped residual plot","Nonparallel response curves","A high leverage point","A fan in the within-point residuals"], a:1,
+   why:"Nonparallel curves mean the slope with respect to one factor changes with the other. A U-shaped residual plot signals missed curvature; a fan signals non-constant variance. (§2, §7)"},
+  {t:"mc", q:"To estimate a pure quadratic effect for a factor you must sample that factor at at least how many levels?",
+   o:["2","3","4","5"], a:1,
+   why:"A degree-p polynomial has p+1 coefficients and needs p+1 distinct values to be identifiable. With only two levels, (±1)² = 1 makes the x² column identical to the intercept column: X′X is singular and β₁₁ cannot be separated from β₀. (§A4)"},
+  {t:"tf", q:"The OLS residual vector is orthogonal to every fitted model term.", a:true,
+   why:"That is exactly what the normal equations X′(y − Xβ̂) = 0 assert. ŷ is the orthogonal projection of y onto Col(X). (§3)"},
+  {t:"mc", q:"Anscombe's quartet is used in this course to make which point?",
+   o:["Four data sets can share identical summary statistics — including R² = 0.67 — while looking completely different, so always visualize","Correlation implies causation","R² above 0.6 indicates an adequate model","Outliers should always be deleted before fitting"], a:0,
+   why:"Help → Sample Data Folder → Anscombe.jmp. Summary statistics alone cannot tell you which of the four shapes you have. (§0)"},
+  {t:"tf", q:"For a new output Y₀ = m(x₀) + ε₀, the expected squared prediction error decomposes into simulation noise + Bias² + estimation variance; if you only want the mean m(x₀), the simulation-noise term drops out.", a:true,
+   why:"E[(Y₀ − m̂(x₀))²] = σ²(x₀) + {E[m̂(x₀)] − m(x₀)}² + Var(m̂(x₀)). Targeting the mean rather than a new replication removes the first term. (§4)"}
+ ]
+},
+{
+ id:"pq2", title:"Quiz 2 · Stepwise regression, model selection, multicollinearity",
+ note:"15 questions, 1 point each. Guide §5–§6.",
+ questions:[
+  {t:"mc", q:"Which is a hard requirement of backward elimination that forward selection does not share?",
+   o:["The design must be orthogonal","The full candidate model must be estimable","All factors must be quantitative","The response must be normally distributed"], a:1,
+   why:"Backward elimination starts from the full model, so that model must be fittable. With 91 candidate terms and 40 runs it simply cannot start. Forward selection can. (§5)"},
+  {t:"tf", q:"Forward stagewise regression is another name for forward selection.", a:false,
+   why:"They are different algorithms. Forward selection adds a term and fully refits. Forward stagewise changes one coefficient by a small increment at each step instead of refitting after each entry. (§5)"},
+  {t:"mc", q:"At ordinary sample sizes, which criterion penalizes added terms most strongly and therefore tends to select the smallest model?",
+   o:["Adjusted R²","Mallows Cp","AIC","BIC"], a:3,
+   why:"BIC's penalty is p·log N versus AIC's 2p; for N > e² ≈ 7.4 the BIC penalty per term is larger. AIC targets predictive fit; BIC favors a smaller finite-dimensional model. (§5)"},
+  {t:"mc", q:"When computing PRESS for a stochastic simulation experiment, what should be left out at each step?",
+   o:["One row of the replication table","One whole design point, with all of its replications","One replication from each design point","One factor column"], a:1,
+   why:"Leaving out single rows lets other replications of the same design point stay in the fit — information leakage that understates out-of-sample error. Leave out whole design points. (§5, §17, §A10)"},
+  {t:"tf", q:"In a design whose relevant columns are orthogonal, removing one term changes the estimates of the remaining terms.", a:false,
+   why:"Orthogonality makes X′X diagonal, so the coefficient estimators are uncorrelated and removing one leaves the others unchanged. That is the whole payoff of an orthogonal design, and it was the takeaway of the StochLan in-class activity. (§6)"},
+  {t:"tf", q:"If three predictors encode nearly the same information, whichever of them enters a stepwise model first will absorb most of their shared explanatory power.", a:true,
+   why:"Under multicollinearity the order of entry matters, and the first similar column in gets to explain the shared variability; the other two then look weak. (§6)"},
+  {t:"mc", q:"Effect heredity is the convention that…",
+   o:["main effects account for more variation than higher-order terms","if a higher-order term such as AB is retained, its lower-order components A and B are retained too, even if individually insignificant","most variation is explained by a small number of effects","interactions should be centered before fitting"], a:1,
+   why:"Option A is effect hierarchy; option C is effect sparsity. Heredity is the retain-the-parents rule, and it is what keeps a response-surface model interpretable and invariant to where the factors were centered. (§5, §2)"},
+  {t:"mc", q:"Screening designs rely most heavily on which principle?",
+   o:["Effect hierarchy","Effect heredity","Effect sparsity","Orthogonality"], a:2,
+   why:"Screening studies many factors at once and assumes most of the variation comes from a relatively small number of active effects. (§5)"},
+  {t:"mc", q:"For a single added term, the partial F statistic equals…",
+   o:["the partial t statistic","the square of the partial t statistic","the square root of the partial t statistic","the ratio of adjusted R² to R²"], a:1,
+   why:"F = t² for one degree of freedom in the numerator. (§5)"},
+  {t:"fill", q:"How many coefficients are in a full quadratic model with 12 continuous factors?", a:["91"],
+   why:"1 + 12 + 12 + C(12,2)=66 → 91. This is why a 40-run D-optimal design for that model is impossible, and why stepwise search matters at all. (§A6, §5, §A10)"},
+  {t:"tf", q:"The p-value reported for the final term to enter a stepwise model is a valid confirmatory test that the term belongs in the model.", a:false,
+   why:"These are local tests conditional on the current model, computed on data that have already been searched many times. A stepwise p-value is a rule for moving along the path, not a clean confirmatory test. (§5)"},
+  {t:"mc", q:"Omitting a real term X₂ biases the fitted coefficients by (X₁′X₁)⁻¹X₁′X₂β₂. That bias is exactly zero when…",
+   o:["β₂ is statistically insignificant","the sample size is large","X₁′X₂ = 0, i.e. the columns are orthogonal","the residuals are normally distributed"], a:2,
+   why:"Orthogonality kills the cross-product. In a correlated design, deleting a term redistributes its apparent effect among the survivors. This is the same mathematics as aliasing, where the correlation is ±1. (§6, §A3)"},
+  {t:"tf", q:"The main statistical downside of stepwise regression is inflated cumulative Type I error, partly mitigated by weighing practical significance and by lowering the p-value threshold for entry.", a:true,
+   why:"Stated in exactly those terms in the week 4 deck. (§5)"},
+  {t:"mc", q:"Mallows Cp requires something the other criteria do not. What?",
+   o:["A validation column","A defensible estimate of pure error, or of σ² from a rich reference model","An orthogonal design","At least 10 replications per design point"], a:1,
+   why:"Cp = RSS_M/σ̂² − N + 2p_M, so it is only as trustworthy as σ̂². (§5)"},
+  {t:"tf", q:"A sufficiently good selection algorithm can separate aliased columns if given enough computing time.", a:false,
+   why:"No selection algorithm can create information absent from the design. Aliased columns are identical (or sign-flipped) — the data contain only their sum. The fix is a foldover or a higher-resolution design, not a better search. (§5, §A3)"}
+ ]
+},
+{
+ id:"pq3", title:"Quiz 3 · Diagnostics, replications vs. means, logistic regression",
+ note:"15 questions, 1 point each. Guide §7–§9.",
+ questions:[
+  {t:"mc", q:"You fit a line to six design-point means and get R² = 0.953, but the residual plot shows a clear U-shape whose swing is far larger than the Monte Carlo error bars. The best next step is to…",
+   o:["run more replications at the existing six points","report the model, since R² is high","use more factor levels, a narrower region, or a curved mean model","switch to a weighted least squares fit"], a:2,
+   why:"This is the M/M/1 example. The pattern is much larger than the Monte Carlo error, so more replication would only confirm the failure more precisely. The mean model is wrong; fix the mean model. (§7)"},
+  {t:"tf", q:"A fan-shaped spread in the within-point residuals Yᵢᵣ − Ȳᵢ is evidence that the mean model is wrong.", a:false,
+   why:"A fan says the constant-variance assumption is wrong — a variance problem. By itself it says nothing about the mean model. Diagnose mean structure and variance structure separately. (§7)"},
+  {t:"mc", q:"The Monte Carlo standard error at design point i is…",
+   o:["sᵢ","sᵢ/mᵢ","sᵢ/√mᵢ","sᵢ²/mᵢ"], a:2,
+   why:"MCSEᵢ = sᵢ/√mᵢ, and Var(Ȳᵢ) = σᵢ²/mᵢ. A residual is only interpretable once compared with its MCSE and with a change that matters operationally. (§7)"},
+  {t:"tf", q:"If every design point has the same number of replications, unweighted OLS on the design-point means gives exactly the same coefficient estimates as OLS on the complete replication table.", a:true,
+   why:"The sum-of-squares identity splits into a within-point piece that does not depend on b, plus mᵢ(Ȳᵢ − fᵢ′b)². With equal mᵢ the weights are constant, so the two fits coincide. (§8)"},
+  {t:"mc", q:"When both replication counts and within-point variances differ across design points, the efficient weight for the design-point means is…",
+   o:["wᵢ = mᵢ","wᵢ = 1/σᵢ²","wᵢ = mᵢ/σᵢ²","wᵢ = σᵢ²/mᵢ"], a:2,
+   why:"Var(Ȳᵢ) = σᵢ²/mᵢ, and the efficient weight is the reciprocal of the variance: mᵢ/σᵢ². In practice substitute the within-point sample variance, cautiously when mᵢ is small. (§8)"},
+  {t:"tf", q:"A regression fit to summarized design-point means usually has a higher R² than the same model fit to all replications, and this is evidence that the mean model improved.", a:false,
+   why:"The R² rises because within-point noise is no longer part of the plotted response. That is an artifact of what is being plotted, not evidence about the mean model. (§8)"},
+  {t:"mc", q:"Fitting to all 8100 rows rather than the 81 summarized design points produces which combination?",
+   o:["Higher R², smaller N, higher term standard errors, fewer significant terms","Lower R², larger N, lower term standard errors, more terms deemed statistically significant","Higher R², larger N, lower standard errors, more significant terms","Lower R², smaller N, higher standard errors, fewer significant terms"], a:1,
+   why:"Straight from the week 4 deck. The risk of the all-data fit is terms that are statistically significant but practically trivial; the risk of the summarized fit is losing real but small effects. (§8)"},
+  {t:"mc", q:"A logistic regression reports a coefficient of 3.83 on num_red_bombers. One additional Red bomber, all else held constant, multiplies the odds that the Blue DDG is killed by approximately…",
+   o:["3.83","1.38","46","0.98"], a:2,
+   why:"e^3.83465 ≈ 46.3. A logistic coefficient is a log-odds change; exponentiate it to get an odds multiplier. It is not a change in probability. (§9)"},
+  {t:"tf", q:"Logistic regression estimates its coefficients by minimizing a sum of squared errors, exactly as OLS does.", a:false,
+   why:"There is no closed-form solution and no direct analogue of least squares. Coefficients come from maximum likelihood estimation, solved by iterative numerical optimization such as Newton–Raphson or steepest ascent. (§9)"},
+  {t:"mc", q:"Why is the log-likelihood maximized rather than the likelihood itself?",
+   o:["The log-likelihood has a closed-form maximum","Taking logs changes the location of the maximum to a more useful value","Log is monotonically increasing, so the maximizer is the same, and the log form is simpler and avoids multiplying many small probabilities","The likelihood can be negative"], a:2,
+   why:"Monotone equivalence plus mathematical simplicity plus numerical stability. (§9)"},
+  {t:"mc", q:"A generalized linear model is specified by which two components?",
+   o:["A prior distribution and a loss function","A probability distribution for the response and a link function","A design matrix and a penalty term","A training set and a validation set"], a:1,
+   why:"E.g. Binomial + logit for binary data, Poisson + log for counts. The link maps a nonlinear relationship onto a linear one so a linear model can be fit. (§9)"},
+  {t:"tf", q:"In JMP, using Fit Model with Personality = Generalized Linear Model, Distribution = Binomial and Link = Logit will by default predict the FIRST level of the response — which can flip the signs of every coefficient relative to a Nominal Logistic fit.", a:true,
+   why:"The GLM personality targets level 0 (“not killed”) by default, so signs and profiler directions reverse. Fix it with Cols → Col Info → Column Properties → Value Order, moving 1 above 0. Then the two methods agree exactly. Always check the Target Level before interpreting a sign. (§9)"},
+  {t:"fill", q:"Name the link function used in logistic regression (one word).", a:["logit","the logit"],
+   why:"log[p/(1−p)] = β₀ + β₁x. The odds p/(1−p) run from 0 to ∞; the logit runs from −∞ to ∞, which is what makes a linear predictor legitimate. (§9)"},
+  {t:"mc", q:"JMP warns of unstable estimates and complete or quasi-complete separation between the classes. A reasonable response is to…",
+   o:["increase the number of replications","check Firth Bias-Adjusted Estimates","switch the response to continuous","delete the separating factor"], a:1,
+   why:"Named explicitly in the week 4 logistic deck. (§9)"},
+  {t:"tf", q:"When you plot holdout differences dᵢ with two-standard-error bars, one wide interval asks for more replication, whereas several intervals displaced in the same direction indicate bias.", a:true,
+   why:"Width is a precision statement; consistent displacement is a mean-model statement. For optimization, always confirm near the proposed optimizer and near any active constraint. (§7)"}
+ ]
+},
+{
+ id:"pq4", title:"Quiz 4 · Partition trees, bootstrap forest, neural nets, hybrid models",
+ note:"15 questions, 1 point each. Guide §0, §10–§13.",
+ questions:[
+  {t:"mc", q:"A partition tree fit to a continuous response is called a ___ tree; fit to a categorical response it is called a ___ tree.",
+   o:["classification; regression","regression; classification","greedy; ensemble","binary; recursive"], a:1,
+   why:"Continuous → regression tree. Categorical → classification tree. Same algorithm, different splitting criterion. (§10)"},
+  {t:"tf", q:"Partition trees are a parametric technique and require the residuals to be normally distributed.", a:false,
+   why:"They are nonparametric and make no assumption about the underlying data distribution. That is precisely why they are useful when OLS assumptions fail or when the response has large jumps. (§10)"},
+  {t:"mc", q:"LogWorth, as reported by JMP's Partition platform, is defined as…",
+   o:["log₁₀(p-value)","−log₁₀(p-value)","−ln(p-value)","the change in R² from the split"], a:1,
+   why:"The transformation puts p-values on a scale that graphs sensibly. (§10)"},
+  {t:"fill", q:"A LogWorth exceeding what value corresponds to significance at the 0.01 level?", a:["2"],
+   why:"−log₁₀(0.01) = 2. (§10)"},
+  {t:"tf", q:"Because the splitting algorithm is greedy, a predictor that is always a close second may never enter the tree at all.", a:true,
+   why:"A strong predictor can dominate and crowd out genuinely useful alternatives. This is why JMP lets you expand Candidates at a node, and why Split Specific exists — and it is the motivation for the forest. (§10, §11)"},
+  {t:"mc", q:"In a bootstrap random forest, each individual tree is restricted to…",
+   o:["a bootstrap sample of the rows only","a random subset of the predictors only","a bootstrap sample of the rows AND a random subset of predictors considered at each split","the same data as every other tree, but a different split criterion"], a:2,
+   why:"Both restrictions, together. Row sampling reduces overfitting to the training data; predictor sampling gives every factor a fighting chance to enter some tree. (§11)"},
+  {t:"tf", q:"In a bootstrap forest, averaging results across the individual trees primarily reduces bias.", a:false,
+   why:"Averaging across trees minimizes VARIANCE. Bias is minimized within each tree by growing it sufficiently large. Reversing these two is the classic error on this topic. (§11)"},
+  {t:"mc", q:"What is usually the primary thing you want out of a bootstrap forest?",
+   o:["The single best tree","The variable importance measures (column contributions)","The confusion matrix","The defining relation"], a:1,
+   why:"The forest itself is not interpretable the way a single tree is; its value is telling you which factors matter. (§11)"},
+  {t:"mc", q:"The response is essentially flat over one range of X₁ and then jumps abruptly to a new flat level. Which metamodel is preferred?",
+   o:["Standard least squares regression","A partition tree","Logistic regression","A weighted average of responses"], a:1,
+   why:"Regression may not fit well when there are large jumps; a tree splits exactly at the threshold. If instead there is a trend WITHIN each regime, a hybrid tree+regression fits best. (§13)"},
+  {t:"mc", q:"To build the hybrid partition-tree + regression model in JMP, the required intermediate step is to…",
+   o:["save the prediction formula from the tree","save the leaf labels from the tree and use them as a categorical predictor in the regression","export the tree to a new data table","fit the regression first and save its residuals"], a:1,
+   why:"Save Columns → Save Leaf Labels, then in Fit Model select X₁ and the leaf label and apply Macro → Factorial to Degree. The leaf label's interaction with X₁ gives a different slope inside each regime. (§13)"},
+  {t:"tf", q:"Because Split History shows R² rising with every additional split, the correct stopping rule is to keep splitting until R² stops increasing.", a:false,
+   why:"R² on the training data will keep rising — that is overfitting, not improvement. Watch for many splits with low R² and an unreadable tree, and use a validation column or a stopping criterion. (§10, §17)"},
+  {t:"mc", q:"A parsimonious model is one that…",
+   o:["has the highest possible R²","achieves a desired level of goodness of fit while keeping model complexity low","contains only main effects","uses every available factor"], a:1,
+   why:"There may be more than one good metamodel for a data set; you balance parsimony against explanatory power by deciding how many terms to keep. (§13)"},
+  {t:"tf", q:"Design of experiments can itself be used to choose the algorithm settings of a bootstrap forest — that is, to tune hyperparameters.", a:true,
+   why:"Stated on the Bootstrap Forest slide. The number of terms sampled per split and the proportion of rows per tree are inputs like any others. (§11)"},
+  {t:"mc", q:"Compared with a regression metamodel, the chief cost of a neural network is…",
+   o:["it cannot represent interactions","it cannot handle continuous responses","it gives up interpretability — no coefficients to brief and no significance tests, so it must be judged by held-out prediction and the profiler","it requires an orthogonal design"], a:2,
+   why:"A neural net is flexible and highly parameterized, fit by iterative numerical optimization. Its dominant risk is overfitting, which is why JMP's Neural platform requires a validation method. (§12)"},
+  {t:"tf", q:"In JMP, selecting a point in a plot will also select it in the data table (so you can hide or exclude bad data) and highlight it in every other open report.", a:true,
+   why:"Dynamic linking. It is the practical reason to keep Distribution and Graph Builder open side by side while exploring. (§0)"}
+ ]
+},
+{
+ id:"pq5", title:"Quiz 5 · Multiple responses, desirability, profilers, validation — hardest",
+ note:"15 questions, 1 point each. Guide §14–§17, with integrative items. Take this one last.",
+ questions:[
+  {t:"tf", q:"Collapsing several responses into a single weighted average preserves your ability to evaluate tradeoffs and to check whether constraints are met.", a:false,
+   why:"It destroys both. The stated downsides are that weights are hard to assign (cost vs. lives vs. time), the resulting unit of measure is hard to understand, and you can no longer evaluate tradeoffs or constraint satisfaction. That is why Pareto dominance and desirability functions exist. (§14)"},
+  {t:"mc", q:"An alternative is strictly dominated when…",
+   o:["it is worse than the average on at least one response","there is at least one other alternative that is better than it with respect to every response","it lies outside the feasible region","its desirability is below 0.5"], a:1,
+   why:"Better on EVERY response. The non-dominated points form the Pareto-optimal (Pareto-efficient) frontier. (§14)"},
+  {t:"tf", q:"Within the set of Pareto-optimal alternatives, you cannot improve one response without worsening another.", a:true,
+   why:"That is the definition of the frontier, and it is the reason the frontier is the right object to hand a decision-maker: it is the set of genuine tradeoffs. (§14)"},
+  {t:"mc", q:"On the desirability scale, which is correct?",
+   o:["0 is most desirable and 1 is least desirable","0 is least desirable and 1 is most desirable","the scale runs from −1 to +1","the scale is in the original units of each response"], a:1,
+   why:"The transformation puts every response on a common 0-to-1 scale, which is exactly what makes aggregating across responses possible. (§15)"},
+  {t:"mc", q:"Overall desirability is the geometric mean of the individual desirabilities. Therefore, if one individual desirability evaluates to 0, the overall desirability is…",
+   o:["the average of the others","slightly reduced","0","undefined"], a:2,
+   why:"A zero in a product zeroes the product. One unacceptable response kills the whole configuration regardless of the others — which is how hard requirements get encoded. (§15)"},
+  {t:"mc", q:"In JMP's Contour Profiler, once you have set response limits, the unshaded (white) region indicates…",
+   o:["the infeasible region","the feasible region, where the constraint is met","the region of highest prediction variance","the Pareto frontier"], a:1,
+   why:"White = feasible, shaded = constraint not met. The crosshairs show the current settings of the two displayed factors. (§16)"},
+  {t:"tf", q:"The Prediction Profiler displays horizontal cross sections of the response surface.", a:false,
+   why:"The Prediction Profiler shows VERTICAL cross sections — the effect of each factor on the response. The CONTOUR Profiler shows horizontal cross sections, where a horizontal grid plane cuts the surface. (§16)"},
+  {t:"mc", q:"You have colored the profiler cells green where increasing a factor moves a response in a desirable direction and red where it does not. Seeing both red and green within the same factor's column means…",
+   o:["the model is misspecified","a tradeoff exists for that factor","that factor is insignificant","the desirability functions are turned off"], a:1,
+   why:"The factor helps one response and hurts another — the definition of a tradeoff, made visible. (§15)"},
+  {t:"mc", q:"To change how much weight a response carries when JMP maximizes desirability, you go to…",
+   o:["Fit Model → Emphasis","the red triangle → Maximize Desirability","the column's Column Info → Column Properties → Response Limits, and set Importance","Graph Builder → Smoother"], a:2,
+   why:"Setting one response's importance very small effectively removes it from the optimization, as in SquadAttackMission_summary_importanceWeights.jmp. (§15)"},
+  {t:"mc", q:"In a three-way train/validate/test split, what is the validation set for?",
+   o:["Fitting the coefficients","Selecting the model — determining when it is becoming too complex, and tuning parameters","Reporting the final unbiased performance estimate","Estimating the simulation variance"], a:1,
+   why:"Training fits, validation selects and tunes, test gives an evaluation independent of both. Confusing validation with test is the standard error here. (§17)"},
+  {t:"fill", q:"When JMP creates a validation column for you, what percentage of the data does it assign to training by default? (number only)", a:["70","70%",".7","0.7"],
+   why:"70% training / 30% validation. Once a validation column is in play, the stepwise stopping rule changes to Max Validation RSquare. (§17)"},
+  {t:"tf", q:"k-fold cross-validation (k = 10 is typical) is the recommended alternative when a data set is too small to be split into representative training, validation, and test sets.", a:true,
+   why:"Divide into k folds, hold one out, fit on the rest, validate on the held-out fold, repeat across all folds. Enable it under File → Preferences per modeling platform. (§17)"},
+  {t:"tf", q:"For a simulation experiment with 100 replications at each of 81 design points, a random 70/30 split of the 8100 rows is a sound validation scheme.", a:false,
+   why:"It puts replications of the SAME design point in both the training and validation sets. That is information leakage: the model is being asked to reproduce a mean it has already seen, and out-of-sample error is understated. Split at the design-point level, keeping all replications together. (§17, §A10)"},
+  {t:"mc", q:"In the bias–variance tradeoff, a model that is too complex has…",
+   o:["high bias and low variance","low bias and high variance","high bias and high variance","low bias and low variance"], a:1,
+   why:"Too simple = high bias, low variance. Too complex = low bias, high variance. Generalizability is performance on new, novel patterns, and simplifying can improve it even while degrading training performance. (§17)"},
+  {t:"mc", q:"An analyst has five quantitative factors, one 3-level categorical Mission factor, a 300-run budget, stochastic output, suspected curvature, and eventual optimization as the goal. Which initial plan best matches the course's recommended reasoning?",
+   o:["A full gridded factorial over the selected levels, since it tests everything","A 17-point NOLH on the five quantitative factors crossed with the three Mission levels (51 locations), 3 pilot replications each (153 runs), reserving the remaining 147 for validation and adaptive augmentation","A single Resolution III fractional factorial with all 300 runs spent on replication","A 40-run D-optimal design for the full quadratic in all six factors"], a:1,
+   why:"The full grid is 3·6·9·15·6·3 = 43,740 points — far over budget. Res III cannot support curvature or clean main effects, and replication cannot repair that. The full quadratic in six factors is not estimable in 40 runs. The crossed NOLH gives global quantitative coverage, equal and matched Mission counts, and a pilot estimate of σᵢ², while keeping budget in reserve for the explore/replicate/refine decision. (§A5, §A8, §A10)"}
+ ]
+}
+];
+</script>
+<script src="assets/quiz.js"></script>
+</body>
+</html>

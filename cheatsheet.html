@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OA4333 One-Page Cheat Sheet</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="cheat">
+<header class="site noprint">
+  <div class="wrap">
+    <h1>One-Page Cheat Sheet</h1>
+    <p>Print to a single letter page: Ctrl+P → Portrait → Margins: Default → uncheck headers/footers → Scale: 100%</p>
+    <nav class="top">
+      <a href="index.html">Plan</a>
+      <a href="guide.html">Full Guide</a>
+      <a href="cheatsheet.html" class="here">Cheat Sheet</a>
+      <a href="quizzes.html">5 Practice Quizzes</a>
+      <a href="exams.html">3 Practice Exams</a>
+      <a href="hw3.html">HW3 Workbook</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="cs-grid">
+
+<div class="cs"><h4>Counting — memorize</h4>
+<p>Full second order, k factors:<br>
+<span class="f">p = 1 + 2k + C(k,2) = (k+1)(k+2)/2</span></p>
+<p>k=3→10 · 4→15 · 5→21 · 6→28 · 7→36 · 8→45 · 10→66 · 12→<b>91</b> · 13→105 · 15→136</p>
+<p>Need <b>p</b> DPs to fit; <b>p+1</b> for 1 df error.</p>
+<p>Terms in 2<sup>k</sup> model matrix = 2<sup>k</sup> (saturated).</p>
+</div>
+
+<div class="cs"><h4>Design notation &amp; DP counts</h4>
+<ul>
+<li>Full factorial <span class="f">m<sup>k</sup></span> = levels<sup>factors</sup>. 4<sup>5</sup> = 5 factors at 4 levels.</li>
+<li>Fractional <span class="f">2<sup>k−p</sup></span> = # DPs; fraction = 2<sup>−p</sup>; omitted = 2<sup>k</sup>−2<sup>k−p</sup></li>
+<li>CCD <span class="f">N = n<sub>f</sub> + 2k + n<sub>c</sub></span></li>
+<li>Crossed = <b>product</b> of DP counts (12×4=48)</li>
+<li>Stacked NOLH <span class="f">N = n + (t−1)(n−1)</span></li>
+<li>Total runs = DPs × reps</li>
+</ul></div>
+
+<div class="cs"><h4>Resolution</h4>
+<p><b>III</b> = 1+2 · mains ↔ two-ways<br>
+<b>IV</b> = 1+3 and 2+2 · mains ↔ three-ways; two-ways ↔ each other<br>
+<b>V</b> = 1+4 and 2+3 · <b>mains + all two-ways clean</b></p>
+<p>Resolution = length of <b>shortest word</b> in defining relation; set by <b>lowest-order</b> aliasing.</p>
+<p>Higher res ⇒ less confounding, more DPs.</p>
+</div>
+
+<div class="cs"><h4>Alias algebra</h4>
+<p>A²=B²=I. Generator C=AB ⇒ word I=ABC.<br>
+Multiply through: A = A·ABC = <b>BC</b>.<br>
+p generators ⇒ 2<sup>p</sup> words, <b>2<sup>p</sup>−1 aliases</b> per effect.</p>
+<p><span class="f">Â = A + BC</span> — estimate is the <b>sum</b>.</p>
+<p><b>Aliasing = BIAS.</b> Replication tightens the CI around the wrong target. Fix: <b>foldover</b> (flip generator signs) or higher resolution. Foldover of Res III → Res IV.</p>
+</div>
+
+<div class="cs"><h4>Levels needed</h4>
+<p>Degree p polynomial ⇒ <b>p+1 levels</b>.<br>Line 2 · Quadratic <b>3</b> · Cubic 4.</p>
+<p>2 levels: (±1)²=1 ⇒ x² column = intercept column ⇒ det(X′X)=0 ⇒ β<sub>11</sub> not estimable, <b>any</b> number of runs.</p>
+<p>Fractional factorials = 2 levels always ⇒ <b>no nonlinear effects</b>.</p>
+</div>
+
+<div class="cs"><h4>CCD</h4>
+<p>factorial (±1, n<sub>f</sub>=2<sup>k</sup> or 2<sup>k−p</sup>) + <b>2k axial/star</b> (±α) + n<sub>c</sub> center.</p>
+<p><b>Face-centered α=1</b> ⇒ <b>3 levels</b> (−1,0,+1), nothing leaves the region.</p>
+<p>Axial → spread for pure quadratics. Center → pure error + curvature check.</p>
+<p>k=3, full base: 8+6+1 = <b>15</b> (vs 3³=27).</p>
+</div>
+
+<div class="cs"><h4>Res V run sizes</h4>
+<table><tr><th>k</th><td>2–4</td><td>5</td><td>6</td><td>7–8</td><td>9–11</td><td>12–17</td></tr>
+<tr><th>DPs</th><td>=full</td><td>16</td><td>32</td><td>64</td><td>128</td><td>256</td></tr></table>
+<p>Res V = full factorial for k ≤ 4.</p>
+</div>
+
+<div class="cs"><h4>NOLH catalogue</h4>
+<table><tr><th>k</th><td>≤7</td><td>8–11</td><td>12–16</td><td>17–22</td><td>23–29</td></tr>
+<tr><th>DPs=levels</th><td>17</td><td>33</td><td>65</td><td>129</td><td>257</td></tr></table>
+<p>Nearly orthogonal ⇒ max |r| ≲ <b>.05</b>. Quantitative factors only. Few-level factors <b>break</b> near orthogonality. Supports global exploration — does <b>not</b> guarantee all 2nd-order coefficients estimable.</p>
+</div>
+
+<div class="cs"><h4>Coded units &amp; effects</h4>
+<p><span class="f">coded = (nat − center)/half-range</span></p>
+<p>Effect = <b>ȳ₊ − ȳ₋</b>; coefficient <b>β̂ = effect/2</b>; β̂₀ = grand mean ȳ.</p>
+<p>Interaction column = <b>product</b> of parent columns.</p>
+</div>
+
+<div class="cs"><h4>Least squares</h4>
+<p><span class="f">β̂=(X′X)⁻¹X′y · Var(β̂)=σ²(X′X)⁻¹</span></p>
+<p>ŷ = projection of y onto Col(X); ê ⊥ every model term.</p>
+<p><span class="f">R² = 1 − RSS/TSS</span><br>
+<span class="f">R²<sub>adj</sub> = 1 − [(N−1)/(N−p)](1−R²)</span></p>
+<p>Adding a term: RSS <b>cannot rise</b>, R² <b>cannot fall</b>. Both in-sample.</p>
+</div>
+
+<div class="cs"><h4>Three design levers</h4>
+<p><b>Levels</b> → shape (curvature). <b>Range</b> → slope precision. <b>Reps</b> → noise only.</p>
+<p><span class="f">Var(β̂₁) = (σ²<sub>U</sub>/m<sub>U</sub> + σ²<sub>L</sub>/m<sub>L</sub>)/(x<sub>U</sub>−x<sub>L</sub>)²</span></p>
+<p>2× reps ⇒ variance <b>halves</b>. 2× range ⇒ variance <b>quarters</b>.</p>
+<p>Same RMSE ≠ same quality: <b>wide range is more informative about the slope</b>.</p>
+</div>
+
+<div class="cs"><h4>Reps vs. design-point means</h4>
+<p>OLS on all reps ≡ <b>WLS on means with weight m<sub>i</sub></b>.</p>
+<ol style="padding-left:14px;margin:2px 0">
+<li>Equal m ⇒ <b>identical</b> β̂.</li>
+<li>Unequal m ⇒ different fits.</li>
+<li>Unequal σ<sub>i</sub>² too ⇒ <span class="f">w<sub>i</sub>=m<sub>i</sub>/σ<sub>i</sub>²</span></li>
+<li>Reps repeat <b>rows</b> — no new rank, aliases, or curvature.</li>
+</ol>
+<p>Summarized: ↑R², ↓N, ↑SEs, ↓significant terms. Higher R² is an <b>artifact</b>.</p>
+</div>
+
+<div class="cs"><h4>Selection criteria</h4>
+<p><b>Maximize</b> adj R². <b>Minimize</b>: C<sub>p</sub>=RSS/σ̂²−N+2p · AIC=N·log(RSS/N)+2p · BIC=N·log(RSS/N)+p·logN · PRESS.</p>
+<p><b>BIC penalizes more than AIC</b> ⇒ smaller models. AIC → prediction. PRESS: leave out <b>whole design points</b>.</p>
+<p>Partial F: <span class="f">F=[ΔRSS/d]/[RSS<sub>full</sub>/(N−p−d)]</span>; d=1 ⇒ F=t².</p>
+</div>
+
+<div class="cs"><h4>Stepwise</h4>
+<p><b>Forward</b> adds best; <b>Backward</b> drops least-costly (<b>needs full model estimable</b>); <b>Mixed</b> allows exit (α<sub>in</sub>&lt;α<sub>out</sub>); <b>Stagewise</b> = small increments, not refit.</p>
+<p>Stepwise p-value is <b>not</b> confirmatory. Inflates Type I error.</p>
+<p><b>Hierarchy</b> mains&gt;2nd&gt;higher · <b>Heredity</b> keep parents of AB · <b>Sparsity</b> few active effects.</p>
+<p>JMP default: Min BIC, Forward, Combine.</p>
+</div>
+
+<div class="cs"><h4>Orthogonal vs. collinear</h4>
+<table><tr><th></th><th>Orth.</th><th>Collinear</th></tr>
+<tr><td>Estimate effects independently</td><td>Yes</td><td>No</td></tr>
+<tr><td>Entry order matters</td><td>No</td><td>Yes</td></tr>
+<tr><td>Drop a term → others move</td><td>No</td><td>Yes</td></tr></table>
+<p>Omitted bias <span class="f">E[β̃₁]=β₁+(X₁′X₁)⁻¹X₁′X₂β₂</span> = 0 iff X₁′X₂=0.</p>
+</div>
+
+<div class="cs"><h4>Diagnostics</h4>
+<p><span class="f">rᵢ=Ȳᵢ−m̂(xᵢ) · MCSEᵢ=sᵢ/√mᵢ</span></p>
+<p>Compare rᵢ to MCSE <b>and</b> to an operationally meaningful change.</p>
+<p><b>Same-sign run of residuals</b> ⇒ mean model wrong (R²=.953 can still be U-shaped). More reps won't help — need levels / curved model / narrower region.</p>
+<p><b>Fan in within-point residuals</b> ⇒ variance problem, <b>not</b> a mean problem ⇒ WLS.</p>
+<p>Holdout dᵢ ± 2se: one wide = more reps; several same-signed = <b>bias</b>.</p>
+</div>
+
+<div class="cs"><h4>Logistic / GLM</h4>
+<p>Binary Y. GLM = <b>distribution + link</b>. Binomial + <b>logit</b>.</p>
+<p><span class="f">log[p/(1−p)] = β₀+β₁x</span></p>
+<p><b>No closed form</b> — MLE on the log-likelihood, iterative.</p>
+<p><b>e<sup>β</sup> = odds multiplier</b>, not a probability change.</p>
+<p>Check <b>Target Level</b>. GLM personality predicts the <b>first</b> level ⇒ flipped signs; fix via Col Info → Value Order. Separation ⇒ Firth. No R² — pseudo-R², confusion matrix, ROC.</p>
+</div>
+
+<div class="cs"><h4>Trees &amp; forests</h4>
+<p>Nonparametric, recursive <b>binary</b> splits. Continuous Y → <b>regression</b> tree; categorical Y → <b>classification</b> tree.</p>
+<p><span class="f">LogWorth = −log₁₀(p)</span>; <b>&gt;2 ⇒ p&lt;.01</b>.</p>
+<p>Greedy ⇒ a "close second" may never enter.</p>
+<p><b>Forest</b> = bootstrap <b>rows</b> + random <b>predictors per split</b>, averaged. Averaging ↓<b>variance</b>; large trees ↓<b>bias</b>. Want <b>Column Contributions</b>.</p>
+<p>Jumps ⇒ tree · Smooth ⇒ regression · Trend within regimes ⇒ <b>hybrid</b> (Save Leaf Labels → regression).</p>
+</div>
+
+<div class="cs"><h4>Multiple responses</h4>
+<p><b>Weighted avg:</b> loses tradeoffs + constraint checking.</p>
+<p><b>Pareto frontier</b> = non-dominated set. Dominated = beaten on <b>every</b> response. On the frontier you cannot improve one without worsening another. JMP: Select Dominant; uncheck box where low is better.</p>
+<p><b>Meets-constraints column</b> ⇒ fit classification tree / logistic.</p>
+</div>
+
+<div class="cs"><h4>Desirability &amp; profilers</h4>
+<p>Each response → <b>0 (worst) to 1 (best)</b>; common scale enables aggregation.</p>
+<p>Overall = <b>geometric mean</b> ⇒ <b>any 0 ⇒ overall 0</b>.</p>
+<p>Importance: Col Info → Column Properties → <b>Response Limits</b>.</p>
+<p><b>Prediction Profiler = VERTICAL</b> cross sections. <b>Contour Profiler = HORIZONTAL</b>; <b>white = feasible</b>.</p>
+<p>Red + green in one profiler column ⇒ <b>tradeoff</b>.</p>
+</div>
+
+<div class="cs"><h4>Overfitting &amp; validation</h4>
+<p>Too simple: <b>high bias, low variance</b>. Too complex: <b>low bias, high variance</b>.</p>
+<p><b>Train</b> fits · <b>Validate</b> selects/tunes · <b>Test</b> evaluates. JMP default 70/30; k-fold k=10 via File→Preferences.</p>
+<p><b>Hold out whole design points</b> with all reps — row-wise splitting <b>leaks</b>.</p>
+<p>Prediction error = σ²(x₀) + Bias² + Var.</p>
+</div>
+
+<div class="cs"><h4>Optimality criteria</h4>
+<p><span class="f">d(x)=f(x)′(X′X)⁻¹f(x)</span>, Var{μ̂}=σ²d(x)</p>
+<p><b>D</b> max det(X′X) — ellipsoid volume<br>
+<b>A</b> min tr{(X′X)⁻¹} — avg coef var<br>
+<b>E</b> max λ<sub>min</sub> — worst direction<br>
+<b>I</b> min ∫d(x)w — avg prediction var<br>
+<b>G</b> min max d(x) — worst prediction var</p>
+<p>Coefficients→D/A/E · regional→I · worst case→G. <b>Conditional on the assumed basis.</b></p>
+</div>
+
+<div class="cs"><h4>Budget &amp; sequential</h4>
+<p><span class="f">B = Σ cᵢmᵢ</span> — a budget is <b>not</b> a design.</p>
+<p><b>+locations</b> → curvature, interactions, gaps, bias. <b>+reps</b> → Monte Carlo noise, σ̂ᵢ².</p>
+<p>Holes / regional CV error / curvature ⇒ <b>explore</b>. Large within-point variance / tied decisions ⇒ <b>replicate</b>. Promising region ⇒ <b>refine</b>.</p>
+<p>Adaptive: mᵢ ∝ σᵢ², or mᵢ ∝ σᵢ√wᵢ.</p>
+<p><b>Recompute diagnostics after every augmentation.</b></p>
+</div>
+
+<div class="cs"><h4>CRN</h4>
+<p><span class="f">Var(Ȳᵢ−Ȳⱼ) = (σᵢ²+σⱼ²−2Cov)/m</span></p>
+<p>Matched streams ⇒ positive Cov ⇒ variance of the <b>difference</b> drops by 2Cov/m.</p>
+<p>Targets <b>contrasts</b>, not the intercept or all predictions. Side effect: outputs become <b>correlated</b> — do not assume independence afterward. Preserve replication identity.</p>
+</div>
+
+<div class="cs"><h4>Mixed factors / NOAB</h4>
+<p>Nominal g levels ⇒ <b>g−1 columns</b>. 3-level × 8 continuous ⇒ 2×8 = 16 interaction columns.</p>
+<p><b>Balance ≠ orthogonality.</b> Imbalance I = max|n<sub>ℓ</sub>−λ|/λ, λ=n/L.</p>
+<p>Check the <b>encoded</b> matrix: rank, condition number, correlations/VIF, balance, distance, projections, duplicates.</p>
+<p>Rounding a NOLH column ⇒ unequal counts, induced correlation, duplicate DPs.</p>
+</div>
+
+</div>
+</div>
+</body>
+</html>
